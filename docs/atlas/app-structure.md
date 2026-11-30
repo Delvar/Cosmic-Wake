@@ -18,10 +18,9 @@
 │   ├── ui/
 │   └── weapon/
 ├── docs/
-│   ├── atlas/
-│   └── TODO-Details/
+│   └── atlas/
 ├── POC/
-└── TODO.md
+└── tasks/
 ```
 
 ## Entry points

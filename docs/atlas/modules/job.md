@@ -17,6 +17,7 @@ This module defines high-level AI ship roles and mission behaviour. It provides:
 - `src/job/pirateJob.js`
 - `src/job/officerJob.js`
 - `src/job/escortJob.js`
+- `src/job/despawnJob.js`
 
 ## Existing patterns
 

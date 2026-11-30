@@ -1,21 +1,10 @@
 # Flows
 
-Flow docs explain user journeys across multiple files.
+Read the journey, then open the files it names.
 
-Create one flow document per important user journey.
+- [flight-and-combat.md](flight-and-combat.md)
+- [landing-and-docking.md](landing-and-docking.md)
+- [cargo.md](cargo.md)
+- [system-travel.md](system-travel.md)
 
-Examples:
-
-- login.md
-- search.md
-- checkout.md
-- profile-update.md
-- dashboard-load.md
-
-Each flow should explain:
-
-1. What the user is trying to do.
-2. What files are involved.
-3. What state or API calls are involved.
-4. What can go wrong.
-5. What tests cover the flow.
+Add another file only after that journey has been traced in source.

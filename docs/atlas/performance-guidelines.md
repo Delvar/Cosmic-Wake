@@ -1,5 +1,7 @@
 # Performance guidelines
 
+Read this only when the edit is inside a frame loop, draw path, or collision check. For any other change, skip this file.
+
 This document defines project-specific performance conventions for this JavaScript app.
 
 Agents must follow these rules when modifying hot paths, rendering code, physics, animation, projectiles, particles, vector maths, input processing, and per-frame update loops.

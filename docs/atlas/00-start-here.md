@@ -2,15 +2,25 @@
 
 This folder helps developers and AI agents understand the app before changing code.
 
-Start here:
+Open the row that matches the change. Read that module page, then the files. Do not read the whole atlas first.
 
-1. Read system-overview.md for what the app does.
-2. Read app-structure.md for where things live.
-3. Read change-guidance.md before editing.
-4. Read testing.md before changing behaviour.
-5. Read hazards.md before touching fragile or unusual areas.
-6. Check flows/ for user journeys.
-7. Check modules/ for implementation areas.
+| Change | Open |
+| --- | --- |
+| Frame loop, input wiring, startup | [modules/core.md](modules/core.md), `src/core/game.js` |
+| Systems, planets, gates, world setup | [modules/core.md](modules/core.md), `src/core/galaxy.js`, [modules/starSystem.md](modules/starSystem.md) |
+| Ship physics, cargo hold, landing state | [modules/ship.md](modules/ship.md), `src/ship/ship.js` |
+| Docking, boarding, mining, repair | [modules/ship.md](modules/ship.md), `src/ship/dockingContext.js`, [flows/landing-and-docking.md](flows/landing-and-docking.md) |
+| Player keys and assisted flight | [modules/pilot.md](modules/pilot.md), `src/pilot/playerPilot.js` |
+| AI personality and combat reaction | [modules/pilot.md](modules/pilot.md), `src/pilot/aiPilot.js` |
+| Long-running NPC role | [modules/job.md](modules/job.md) |
+| Steering, attack, land, jump, flee | [modules/autopilot.md](modules/autopilot.md) |
+| Floating cargo, shots, particles | [modules/starSystem.md](modules/starSystem.md) |
+| Guns and turrets | [modules/weapon.md](modules/weapon.md) |
+| HUD, starfield, camera | [modules/camera.md](modules/camera.md) |
+| DOM windows | [modules/ui.md](modules/ui.md) |
+| Per-frame allocations | [performance-guidelines.md](performance-guidelines.md), [hazards.md](hazards.md) |
+
+Then read [change-guidance.md](change-guidance.md) only if the edit touches shared patterns, and [testing.md](testing.md) before checking behaviour. system-overview.md and app-structure.md are the wider map if the table does not name the area.
 
 When making a change:
 
@@ -37,19 +47,4 @@ This file defines project-specific JavaScript, JSDoc, import, naming, state mach
 
 ## Project planning
 
-For roadmap, backlog, feature tracking, and known future work, read:
-
-- ../../TODO.md
-- project-planning.md
-
-`TODO.md` uses priority sections, checkbox items, bold task names, anchors, links to detail documents, nested requirement bullets, and related-task references.
-
-Use TODO.md to understand planned work, but do not treat every TODO item as authorised scope for the current task.
-
-When working on a TODO item:
-
-1. Read the full TODO item.
-2. Read any linked detail document.
-3. Treat nested bullets as acceptance criteria.
-4. Check related-task links.
-5. Preserve anchors, links, and existing formatting.
+Agent work is tracked under `tasks/` with the `msg-task-*` skills. Read `project-planning.md` before adding or updating a task. Do not keep a second backlog in the atlas.

@@ -4,6 +4,8 @@
 
 Cosmic Wake is a vanilla browser JavaScript game that simulates procedural star systems, ship AI, combat, and exploration.
 
+For the file to open, use the table in [00-start-here.md](00-start-here.md). The update order is `src/core/game.js`, then the current `StarSystem`, then each ship's pilot, job, and autopilot.
+
 ## Users
 
 - Players running the game in a modern browser.

@@ -15,7 +15,7 @@ Before creating, search for an existing task:
 
 `python .agents/skills/msg-task-setup/scripts/msg_tasks.py --json list --all --search "short phrase" --limit 20`
 
-A search miss does not prove the task is new. `show` any close match. Link or update that task instead of adding a second copy.
+A search miss does not prove the task is new. `show` any close match. If one matches the intent, use the `question` tool to ask the user: add new task, enrich existing (switch to msg-task-update), or abort.
 
 Create one bounded task:
 
@@ -28,4 +28,4 @@ Longer prose can go in a UTF-8 file: `--purpose-file purpose.txt`.
 - Context: files to read, plus links such as `[Other title](../other-id/TASK.md)`.
 - Leave completion evidence empty. Creating a task does not start the work.
 
-Keep the returned `id`. If a later section update is needed, `show` the task and pass that `revision` to `update`. Do not create another task because a follow-up write failed.
+Keep the returned `id`. For any later change (update, note, start, block, complete, cancel), first `show` the task, then pass its `revision` via `--if-revision`. Do not create another task because a follow-up write failed.

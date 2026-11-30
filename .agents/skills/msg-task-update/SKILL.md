@@ -5,7 +5,7 @@ description: Record progress, blockers, or completion on an existing task file.
 
 # Update a task
 
-Change tasks only through the script. Do not edit `TASK.md` directly.
+Change tasks only through the script (including notes and enrichment). Do not edit `TASK.md` directly.
 
 `python .agents/skills/msg-task-setup/scripts/msg_tasks.py`
 

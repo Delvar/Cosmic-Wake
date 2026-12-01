@@ -34,3 +34,9 @@ JSON is required for agents. It returns `id`, `revision`, `status`, and, for `sh
 - `validate` checks structure only
 
 Do not edit `TASK.md` directly. Game roadmap items stay in `TODO.md`.
+
+## End-to-end worked example (agent lifecycle)
+1. `python .../msg_tasks.py --json show 20261130-163848-7b8fd23b` → returns revision "62a0dede7216"
+2. `python .../msg_tasks.py --json start 20261130-163848-7b8fd23b --if-revision 62a0dede7216`
+3. `python .../msg_tasks.py --json note 20261130-163848-7b8fd23b --if-revision 62a0dede7216 --text "Collected docking ideas"`
+4. `python .../msg_tasks.py --json complete 20261130-163848-7b8fd23b --if-revision 638239e1633d --text "All criteria met, verified in dockingContext.js:48"`

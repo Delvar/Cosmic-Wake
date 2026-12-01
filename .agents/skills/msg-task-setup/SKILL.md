@@ -18,3 +18,9 @@ Statuses are `TODO`, `DEV`, `BLOCKED`, `DONE`, and `CANCELLED`. A task is not do
 Do not replace `TODO.md`. That file remains the game roadmap. Agent work items go in `tasks/`.
 
 If the script is already present, run `init` only when `tasks/` is missing, then `summary` to confirm it can read existing tasks. Do not invent sample tasks.
+
+CLI examples (always `--json` first):
+- show: `python .../msg_tasks.py --json show <tid>`
+- note (pass current revision): `python .../msg_tasks.py --json note <tid> --if-revision <rev> --text "..."`
+
+Common agent flow: show (get revision) → start (with revision) → note/block/update (with revision) → complete/cancel.

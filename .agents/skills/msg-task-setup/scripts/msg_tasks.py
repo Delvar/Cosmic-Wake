@@ -555,7 +555,28 @@ def add_text_args(parser):
 
 
 def main():
-    p = argparse.ArgumentParser(description="Task store. Agents must pass --json; every mutating command returns the new revision in the JSON payload.")
+    p = argparse.ArgumentParser(description="""msg-tasks: manage agent tasks in readable Markdown files under tasks/.
+
+Getting started (run from the repository root):
+  python .agents/skills/msg-task-setup/scripts/msg_tasks.py --json init
+  python .agents/skills/msg-task-setup/scripts/msg_tasks.py --json create "Fix Docking" --tag docking
+  python .agents/skills/msg-task-setup/scripts/msg_tasks.py --json list --ready
+  python .agents/skills/msg-task-setup/scripts/msg_tasks.py --json show <id>
+
+Work on a task (always show first for revision):
+  python .agents/skills/msg-task-setup/scripts/msg_tasks.py --json show <id>
+  python .agents/skills/msg-task-setup/scripts/msg_tasks.py --json start <id> --if-revision <rev>
+  python .agents/skills/msg-task-setup/scripts/msg_tasks.py --json note <id> --if-revision <rev> --text "..."
+  python .agents/skills/msg-task-setup/scripts/msg_tasks.py --json block <id> --if-revision <rev> --text "..."
+  python .agents/skills/msg-task-setup/scripts/msg_tasks.py --json complete <id> --if-revision <rev> --text "evidence"
+
+For agents and scripts:
+  python .agents/skills/msg-task-setup/scripts/msg_tasks.py --json list --ready --limit 10
+  python .agents/skills/msg-task-setup/scripts/msg_tasks.py --json show <id>
+  python .agents/skills/msg-task-setup/scripts/msg_tasks.py --json update <id> --if-revision <rev>
+
+  Put --json before the command. Exit codes: 0 success; 1 error; 2 usage; 3 conflict.
+  See references/msg-task-management-spec.md for full spec and examples.""", epilog="Always use --json first for agents. Full lifecycle in the spec.", formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--json", action="store_true", help="Print JSON for agents. Put this before the command.")
     p.add_argument("--all", action="store_true", help="Include DONE and CANCELLED tasks")
     p.add_argument("--ready", action="store_true", help="Only TODO tasks whose dependencies are DONE")
@@ -565,7 +586,7 @@ def main():
     p.add_argument("--limit", type=int, default=0)
     sub = p.add_subparsers(dest="cmd")
 
-    create = sub.add_parser("create")
+    create = sub.add_parser("create", help="create a TODO task with optional purpose text")
     create.add_argument("title")
     create.add_argument("--purpose", default="")
     create.add_argument("--purpose-file")
@@ -604,7 +625,7 @@ def main():
     add_text_args(update)
 
     for name in ("note", "block", "complete", "cancel"):
-        command = sub.add_parser(name)
+        command = sub.add_parser(name, help={"note":"append a timestamped progress note","block":"record a blocker","complete":"mark DONE with evidence","cancel":"record cancellation reason"}[name])
         command.add_argument("tid")
         add_text_args(command)
 

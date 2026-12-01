@@ -23,14 +23,22 @@ export class DockingContext {
     /**
      * Creates a new docking context.
      * @param {CelestialBody|Asteroid|Ship} landedObject - The object that the ship is landed on or docked with.
-     * @param {Ship} ship - The ship that is currently in docking state.
+     * @param {Ship} requester - The ship that initiated the docking request.
+     * @param {Ship} target - The target ship being docked with (same as landedObject for ship-to-ship).
+     * @param {'pending'|'active'} [status] - Docking status.
      */
-    constructor(landedObject, ship) {
+    constructor(landedObject, requester, target, status = 'active') {
         /** @type {CelestialBody|Asteroid|Ship} */
         this.landedObject = landedObject;
 
-        /** @type {Ship} */
-        this.ship = ship;
+        /** @type {Ship} The ship that requested/initiated the docking. */
+        this.requester = requester;
+
+        /** @type {Ship} The target ship (for ship-to-ship docking). */
+        this.target = target;
+
+        /** @type {'pending'|'active'} */
+        this.status = status;
 
         /** @type {boolean} Whether the ship is allowed to take off. */
         this.hasTakeOffAction = !(this.landedObject instanceof Ship);
@@ -47,6 +55,9 @@ export class DockingContext {
         /** @type {boolean} Whether capture action is available (only when boarding disabled ships). */
         this.hasCaptureAction = this.landedObject instanceof Ship;
 
+        /** @type {boolean} Whether transfer command action is available post-capture. */
+        this.hasTransferCommandAction = false;
+
     }
 
     /**
@@ -56,8 +67,8 @@ export class DockingContext {
      * @returns {void}
      */
     debugLog(callback) {
-        if (this.ship) {
-            this.ship.debugLog(callback);
+        if (this.requester) {
+            this.requester.debugLog(callback);
         }
     }
 
@@ -67,7 +78,7 @@ export class DockingContext {
      * @returns {boolean} True when take off was successfully requested, false otherwise.
      */
     takeOff() {
-        if (!this.ship || !this.landedObject) {
+        if (!this.requester || !this.landedObject) {
             return false;
         }
         if (!this.hasTakeOffAction && !this.hasUndockAction) {
@@ -76,7 +87,7 @@ export class DockingContext {
         }
         this.debugLog(() => console.log(`${this.constructor.name}: takeOff`));
 
-        this.ship.initiateTakeoff();
+        this.requester.initiateTakeoff();
         return true;
     }
 
@@ -86,7 +97,7 @@ export class DockingContext {
      * @returns {boolean} True if repair was performed, false if invalid.
      */
     repairHull() {
-        if (!this.ship || !this.landedObject) {
+        if (!this.requester || !this.landedObject) {
             return false;
         }
         if (!this.hasRepairAction) {
@@ -94,7 +105,7 @@ export class DockingContext {
             return false;
         }
         this.debugLog(() => console.log(`${this.constructor.name}: repairHull`));
-        this.ship.hullIntegrity = this.ship.maxHull;
+        this.requester.hullIntegrity = this.requester.maxHull;
         //this.hasRepairCapability = false;
         return true;
     }
@@ -105,7 +116,7 @@ export class DockingContext {
      * @returns {boolean} True if mining start was successful, false otherwise.
      */
     startMining() {
-        if (!this.ship || !this.landedObject) {
+        if (!this.requester || !this.landedObject) {
             return false;
         }
         if (!this.hasMiningAction) {
@@ -113,8 +124,8 @@ export class DockingContext {
             return false;
         }
         this.debugLog(() => console.log(`${this.constructor.name}: startMining`));
-        if (!this.ship.miningEnabled) {
-            this.ship.startMining();
+        if (!this.requester.miningEnabled) {
+            this.requester.startMining();
         }
         return true;
     }
@@ -125,7 +136,7 @@ export class DockingContext {
      * @returns {boolean} True if mining stop was successful, false otherwise.
      */
     stopMining() {
-        if (!this.ship || !this.landedObject) {
+        if (!this.requester || !this.landedObject) {
             return false;
         }
         if (!this.hasMiningAction) {
@@ -133,8 +144,8 @@ export class DockingContext {
             return false;
         }
         this.debugLog(() => console.log(`${this.constructor.name}: stopMining`));
-        if (this.ship.miningEnabled) {
-            this.ship.stopMining();
+        if (this.requester.miningEnabled) {
+            this.requester.stopMining();
         }
         return true;
     }
@@ -145,7 +156,7 @@ export class DockingContext {
      * @returns {boolean} True if capture was performed, false if invalid.
      */
     capture() {
-        if (!this.ship || !this.landedObject) {
+        if (!this.requester || !this.landedObject) {
             return false;
         }
         if (!this.hasCaptureAction) {
@@ -162,7 +173,7 @@ export class DockingContext {
         /** @type {Ship} */
         const boardedShip = this.landedObject;
         // Transfer ownership
-        boardedShip.faction = this.ship.faction;
+        boardedShip.faction = this.requester.faction;
         // Repair the ship
         boardedShip.hullIntegrity = boardedShip.disabledThreshold + 1.0;
         // Activate shield
@@ -174,11 +185,11 @@ export class DockingContext {
         boardedShip.lastAttacker = null;
 
         // Assign new pilot based on captor's pilot type
-        if (this.ship.pilot instanceof PlayerPilot) {
+        if (this.requester.pilot instanceof PlayerPilot) {
             const pilot = new OfficerAiPilot(boardedShip);
-            pilot.setJob(new EscortJob(boardedShip, pilot, this.ship));
+            pilot.setJob(new EscortJob(boardedShip, pilot, this.requester));
             boardedShip.setPilot(pilot);
-        } else if (this.ship.pilot instanceof AiPilot) {
+        } else if (this.requester.pilot instanceof AiPilot) {
             const pilot = new CivilianAiPilot(boardedShip);
             pilot.setJob(new DespawnJob(boardedShip, pilot));
             pilot.changeState('Despawning', new LandOnPlanetDespawnAutopilot(boardedShip));
@@ -187,6 +198,23 @@ export class DockingContext {
 
         // Take off from the captured ship
         this.takeOff();
+        this.hasTransferCommandAction = true;
+        return true;
+    }
+
+    /**
+     * Transfers command by swapping pilots with the docked ship.
+     * Keeps context open for continued UI.
+     * @returns {boolean} True if transfer performed.
+     */
+    transferCommand() {
+        if (!this.requester || !this.landedObject || !(this.landedObject instanceof Ship)) return false;
+        if (!this.hasTransferCommandAction) return false;
+        const other = this.landedObject;
+        const tmp = this.requester.pilot;
+        this.requester.pilot = other.pilot;
+        other.pilot = tmp;
+        // Update UI binding would be external
         return true;
     }
 
@@ -201,11 +229,34 @@ export class DockingContext {
     }
 
     /**
+     * Clears this docking context from both the requester and target ships.
+     * Used when aborting a docking attempt.
+     * @returns {void}
+     */
+    clearFromShips() {
+        // Only clear if this is a ship-to-ship docking context (target is a Ship)
+        // if (!(this.target instanceof Ship)) return;
+        //const landingStates = ['Landing', 'Landed', 'TakingOff'];
+        //if (this.requester && this.requester.dockingContext === this && !landingStates.includes(this.requester.state)) {
+        if (this.requester && this.requester.dockingContext === this) {
+            console.log('[DockingContext] clearFromShips: clearing requester', this.requester.getName(), 'state:', this.requester.state);
+            this.requester.dockingContext = null;
+        }
+        //if (this.target && this.target.dockingContext === this && !landingStates.includes(this.target.state)) {
+        if (this.target && this.target.dockingContext === this) {
+            console.log('[DockingContext] clearFromShips: clearing target', this.target.getName(), 'state:', this.target.state);
+            this.target.dockingContext = null;
+        }
+    }
+
+    /**
      * Dispose of this context when docking interactions are complete.
      * Clears references to help garbage collection and avoid accidental reuse.
      * @returns {void}
      */
     dispose() {
+        console.log('[DockingContext] dispose called for requester:', this.requester?.getName(), 'target:', this.target?.getName());
+        this.clearFromShips();
         this.hasTakeOffAction = false;
         this.hasUndockAction = false;
         this.hasRepairAction = false;

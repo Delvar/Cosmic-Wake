@@ -167,7 +167,7 @@ export class UiDomWindowDocking extends UiDomWindow {
             this._lastDisplayed.takeOffButtonState = takeOffButtonState;
         }
 
-        const isHullFull = this.dockingContext.ship.hullIntegrity >= this.dockingContext.ship.maxHull;
+        const isHullFull = this.dockingContext.requester.hullIntegrity >= this.dockingContext.requester.maxHull;
         const repairButtonState = !this.dockingContext.hasRepairAction ? ButtonState.HIDDEN : isHullFull ? ButtonState.DISABLED : ButtonState.ACTIVE;
         if (repairButtonState !== this._lastDisplayed.repairButtonState) {
             this._setButtonState(this.repairButton, repairButtonState);
@@ -186,8 +186,8 @@ export class UiDomWindowDocking extends UiDomWindow {
                 this._lastDisplayed.miningStopButtonState = miningStopButtonState;
             }
         } else {
-            const isCargoFull = this.dockingContext.ship.isCargoFull();
-            const miningEnabled = this.dockingContext.ship.miningEnabled;
+            const isCargoFull = this.dockingContext.requester.isCargoFull();
+            const miningEnabled = this.dockingContext.requester.miningEnabled;
             const miningStartButtonState = miningEnabled ? ButtonState.HIDDEN : isCargoFull ? ButtonState.DISABLED : ButtonState.ACTIVE;
             if (this._lastDisplayed.miningStartButtonState !== miningStartButtonState) {
                 this._setButtonState(this.startMiningButton, miningStartButtonState);
@@ -229,7 +229,7 @@ export class UiDomWindowDocking extends UiDomWindow {
      */
     onStartMining() {
         if (this.dockingContext) {
-            if (!this.dockingContext.ship.miningEnabled) {
+            if (!this.dockingContext.requester.miningEnabled) {
                 this.dockingContext.startMining();
             }
             // Update UI to toggle buttons
@@ -243,7 +243,7 @@ export class UiDomWindowDocking extends UiDomWindow {
      */
     onStopMining() {
         if (this.dockingContext) {
-            if (this.dockingContext.ship.miningEnabled) {
+            if (this.dockingContext.requester.miningEnabled) {
                 this.dockingContext.stopMining();
             }
             // Update UI to toggle buttons

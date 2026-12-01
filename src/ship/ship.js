@@ -269,13 +269,14 @@ export class Ship extends GameObject {
     /**
      * Creates a new DockingContext for the given landed object, disposing any existing one.
      * @param {CelestialBody|Asteroid|Ship} landedObject - The object the ship is landing on or boarding.
+     * @param {'pending'|'active'} [status] - Docking status.
      * @returns {void}
      */
-    createDockingContext(landedObject) {
+    createDockingContext(landedObject, status = 'active') {
         if (this.dockingContext) {
             this.dockingContext.dispose();
         }
-        this.dockingContext = new DockingContext(landedObject, this);
+        this.dockingContext = new DockingContext(landedObject, this, landedObject instanceof Ship ? landedObject : null, status);
     }
 
     /**
@@ -751,9 +752,23 @@ export class Ship extends GameObject {
     canBoard(targetShip) {
         if (!targetShip || !(targetShip instanceof Ship)) return false;
         if (targetShip.state !== 'Disabled') return false;
+        if (targetShip.dockingContext && targetShip.dockingContext.status === 'active' && targetShip.dockingContext.requester !== this) return false;
         if (targetShip.position.distanceTo(this.position) > targetShip.radius) return false;
         return true;
     }
+
+    /*
+     * Requests docking with targetShip, creating pending DockingContext and starting autopilot.
+     * param {Ship} targetShip - Target to dock with.
+     *  returns {boolean} True if request created.
+     */
+    // requestDock(targetShip) {
+    //     if (!targetShip || !(targetShip instanceof Ship)) return false;
+    //     if (this.dockingContext) return false;
+    //     this.createDockingContext(targetShip, 'pending');
+    //     // TODO: start appropriate autopilot (reuse board or new mutual)
+    //     return true;
+    // }
 
     /**
      * Initiates landing on a target, setting up animation and state.
@@ -800,8 +815,13 @@ export class Ship extends GameObject {
      */
     initiateBoarding(target) {
         if (this.canBoard(target)) {
-            // Create a docking context for this boarded ship
-            this.createDockingContext(target);
+            // Reuse existing pending context if present, otherwise create new active one
+            if (this.dockingContext && this.dockingContext.landedObject === target && this.dockingContext.status === 'pending') {
+                this.dockingContext.status = 'active';
+            } else {
+                // Create a docking context for this boarded ship
+                this.createDockingContext(target);
+            }
 
             if (!this.dockingContext) {
                 throw new TypeError('dockingContext is missing on Landed ship');

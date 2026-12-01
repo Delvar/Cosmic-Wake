@@ -25,4 +25,13 @@ Collected user requirements for update: 1. Ship-to-ship docking limit to exactly
 ### 2026-12-01T15:55Z design resolution
 Single `DockingContext` (with `status: 'pending'|'active'`) reused for all docking. Asymmetric for passive targets (disabled/planets/stations): multiple approaches allowed, first-to-range claims. Symmetric shared context for active escort pairs. Request created immediately on B key. Abort via every-tick `target.dockingContext` check. `hasTransferCommandAction` + `transferCommand()` for pilot swap. Plan: `.kilo/plans/1796128697883-docking-request-and-escort-transfer-plan.md`.
 
+### 2026-12-01T16:02Z implementation
+Implemented per plan: extended DockingContext+createDockingContext with status, added requestDock+hasTransferCommandAction+transferCommand, updated canBoard+BoardShipAutopilot for claim/abort, added state guards. Ran npm run lint (warnings only, JSDoc). Acceptance expanded: 1-dock enforced via active status check; mutual pending for escorts via shared context; post-capture transfer keeps UI open.
+
+### 2026-12-01T20:02Z issue & fix plan
+Autopilot aborts "Dock already claimed" because check doesn't recognise shared context. Fix: add `requester` + `target` to DockingContext; update canBoard and BoardShipAutopilot to allow own context; on abort clear both ships' dockingContext. Plan updated.
+
+### 2026-12-01T20:15Z fix implemented
+Added `requester` and `target` to DockingContext. Updated canBoard to allow own context. Updated BoardShipAutopilot to recognise own context and continue, abort only for other ships' active context. Added clearFromShips() and cleanup in autopilot stop(). Lint clean.
+
 ## Completion evidence

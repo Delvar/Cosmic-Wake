@@ -642,6 +642,7 @@ export class GameManager {
      */
     spawnAiShipsIfNeeded(currentTime) {
         if (currentTime != 0.0 && (currentTime - this.lastSpawnTime < this.spawnInterval)) return;
+        // return;
         // Quick hack to test cargo containers by dropping them from the player
         //this.playerShip.starSystem.cargoManager.spawn(this.playerShip.position, this.playerShip.velocity, CommodityType.FOOD, 1);
 

@@ -58,6 +58,11 @@ export class BoardShipAutopilot extends Autopilot {
             return;
         }
 
+        // Ensure boarding ship has a pending docking context
+        if (!this.ship.dockingContext) {
+            this.ship.createDockingContext(this.target, 'pending');
+        }
+
         // Initialize sub-autopilot to approach the target ship
         this.subAutopilot = new FlyToTargetAutopilot(this.ship, this.target, this.target.radius, Ship.LANDING_SPEED);
         this.subAutopilot.start();
@@ -74,6 +79,12 @@ export class BoardShipAutopilot extends Autopilot {
 
         if (!this.target || this.target.state !== 'Disabled' || this.target.isDespawned() || !(this.target instanceof Ship)) {
             this.error = 'Target ship is no longer valid or not disabled';
+            this.stop();
+            return;
+        }
+        // Allow continuing if target has our shared docking context
+        if (this.target.dockingContext && this.target.dockingContext.status === 'active' && this.target.dockingContext.requester !== this.ship) {
+            this.error = 'Dock already claimed by another ship';
             this.stop();
             return;
         }
@@ -96,6 +107,17 @@ export class BoardShipAutopilot extends Autopilot {
 
             if (distanceToTargetCenter <= this.target.radius) {
                 if (this.target instanceof Ship && this.ship.canBoard(this.target)) {
+                    // Claim dock for disabled target (asymmetric)
+                    if (!this.target.dockingContext) {
+                        // Ensure boarding ship has a pending context to share
+                        if (!this.ship.dockingContext) {
+                            this.ship.createDockingContext(this.target, 'pending');
+                        }
+                        this.target.dockingContext = this.ship.dockingContext;
+                        if (this.ship.dockingContext != null) {
+                            this.ship.dockingContext.status = 'active';
+                        }
+                    }
                     // Initiate boarding if conditions are met
                     this.ship.initiateBoarding(this.target);
                 } else {
@@ -137,6 +159,13 @@ export class BoardShipAutopilot extends Autopilot {
      */
     stop() {
         if (this.subAutopilot) this.subAutopilot.stop();
+        // Clear docking context from both ships on abort (only if not in landing/takeoff)
+        const landingStates = ['Landing', 'Landed', 'TakingOff'];
+        if (this.ship.dockingContext && this.ship.dockingContext.requester === this.ship && !landingStates.includes(this.ship.state)) {
+            console.log('[BoardShipAutopilot] stop: clearing dockingContext, ship state:', this.ship.state);
+            this.ship.dockingContext.clearFromShips();
+            this.ship.dockingContext = null;
+        }
         super.stop();
     }
 }

@@ -65,6 +65,8 @@ move(deltaX, deltaY) {
 }
 ```
 
+Always document every parameter with a matching `@param` line; omit default values from the JSDoc to satisfy the linter.
+
 ### Return values
 
 Use `@returns` for methods that return a value.

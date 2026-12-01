@@ -6,7 +6,7 @@ import jsdoc from 'eslint-plugin-jsdoc';
 
 /** @type {import('eslint').Linter.Config[]} */
 export default [
-    { ignores: ["POC/**"] },
+    { ignores: [".kilo/**", "POC/**"] },
     { files: ["**/*.js"], languageOptions: { sourceType: "module" } },
     { languageOptions: { globals: globals.browser } },
     pluginJs.configs.recommended,

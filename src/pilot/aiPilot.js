@@ -184,6 +184,14 @@ export class AiPilot extends Pilot {
             this.job.update(deltaTime, gameManager);
         }
 
+        if (this.ship.state === 'Landed' &&
+            this.ship.dockingContext &&
+            this.ship.dockingContext.hasRepairAction &&
+            this.ship.hullIntegrity !== this.ship.maxHull) {
+            this.debugLog(() => console.log(`${this.constructor.name}: auto-repairing hull via dockingContext`));
+            this.ship.dockingContext.repairHull();
+        }
+
         // If autopilot is complete null it, this ensures Job gets to see the complete autopilot first
         if (this.autopilot) {
             if (this.autopilot.error) {

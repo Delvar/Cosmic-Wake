@@ -412,7 +412,7 @@ def require_revision(args, task):
     if not args.if_revision:
         raise TaskError("Pass --if-revision from the latest --json show before changing a task.", code=2)
     if args.if_revision != task["revision"]:
-        raise TaskError("Revision conflict. Show the task again and retry.", code=3)
+        raise TaskError("Revision conflict. Pass the latest revision from --json output of show/list before mutating.", code=3)
 
 
 def mutate(args, change):
@@ -555,7 +555,7 @@ def add_text_args(parser):
 
 
 def main():
-    p = argparse.ArgumentParser(description="Task store for people and agents. Agents should pass --json.")
+    p = argparse.ArgumentParser(description="Task store. Agents must pass --json; every mutating command returns the new revision in the JSON payload.")
     p.add_argument("--json", action="store_true", help="Print JSON for agents. Put this before the command.")
     p.add_argument("--all", action="store_true", help="Include DONE and CANCELLED tasks")
     p.add_argument("--ready", action="store_true", help="Only TODO tasks whose dependencies are DONE")

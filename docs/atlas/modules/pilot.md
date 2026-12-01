@@ -43,6 +43,7 @@ It manages the high-level state machine that decides when to run jobs, switch au
   - `PirateAiPilot` can collect cargo opportunistically and reacts quickly to hostiles.
   - `CivilianAiPilot` favours avoidance and safe cargo collection.
 - `PlayerPilot` provides helper methods to cycle valid hostile, neutral, allied, and disabled targets.
+- Both `PlayerPilot` and `AiPilot` interact with landed actions exclusively through `dockingContext` (repair, mining, etc.). The GUI layer is the only difference; the underlying `dockingContext` calls remain identical.
 
 ## Things to avoid
 

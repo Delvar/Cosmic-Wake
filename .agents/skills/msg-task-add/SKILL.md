@@ -29,3 +29,5 @@ Longer prose can go in a UTF-8 file: `--purpose-file purpose.txt`.
 - Leave completion evidence empty. Creating a task does not start the work.
 
 Keep the returned `id`. For any later change (update, note, start, block, complete, cancel), first `show` the task, then pass its `revision` via `--if-revision`. Do not create another task because a follow-up write failed.
+
+Example: `... create "Fix dock" --purpose "Limit to 1" --criteria "- [ ] limit docks" --tag "docking"` then `show` for revision.

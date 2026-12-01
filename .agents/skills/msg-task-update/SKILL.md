@@ -29,3 +29,5 @@ Check the named files before recording progress. Then use a lifecycle command, n
 For long text, write a UTF-8 file and pass `--text-file`. Quote-heavy `--text` values break in the shell.
 
 Report the id, the new status, and the new revision. Updating the record does not authorise unrelated code changes.
+
+Example: `show <id>` → `start <id> --if-revision <rev>` or `note <id> --if-revision <rev> --text "..."`

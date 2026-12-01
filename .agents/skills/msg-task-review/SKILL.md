@@ -16,3 +16,5 @@ Validation only checks structure: known statuses, dependency ids that exist, and
 Then `show` the tasks in scope. For one task, show that id. For a wider review, `list --all --limit 20` and follow further pages rather than loading every body at once.
 
 Look for vague criteria, missing file paths, related-task notes stuffed into the criteria, and evidence that does not match the code. Report findings with task ids. Do not rewrite tasks unless the user asked for corrections. Corrections go through `msg-task-update`, using the revision from `show`.
+
+Example: `validate` then `show <id>` to confirm before complete.

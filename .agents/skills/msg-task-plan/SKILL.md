@@ -18,3 +18,5 @@ Then list only ready work:
 A ready task is `TODO` and every dependency is `DONE`. Priority orders the queue. It is not an estimate. Use `show <id>` only for the few tasks you might recommend.
 
 Recommend one task, with its id and the criteria that make it the next step. Do not change tasks in this skill unless the user asked for a reorder. A recommendation does not start the work.
+
+Example: `... summary` then `list --ready` → pick id for start.

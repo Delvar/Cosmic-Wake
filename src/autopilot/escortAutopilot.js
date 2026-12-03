@@ -142,7 +142,7 @@ export class EscortAutopilot extends Autopilot {
 
         // Target is in the same system
         if (this.target.state === "Landed" || this.target.state === "Landing") {
-            const landedObject = this.target.dockingContext?.landedObject;
+            const landedObject = this.target.dockingContext?.target;
             if (!landedObject) {
                 this.error = "Target planet not found";
                 this.stop();
@@ -152,7 +152,7 @@ export class EscortAutopilot extends Autopilot {
                 if (!this.ship.dockingContext) {
                     throw new TypeError('dockingContext is missing on Landed ship');
                 }
-                if (this.ship.dockingContext.landedObject === landedObject) {
+                if (this.ship.dockingContext.target === landedObject) {
                     this.waitTime = randomBetween(this.waitTimeMin, this.waitTimeMax);
                     this.state = "Waiting";
                     this.debugLog(() => console.log(`${this.constructor.name}: Transitioned to Waiting on ${landedObject.name}`));
@@ -237,8 +237,8 @@ export class EscortAutopilot extends Autopilot {
                 if (!this.target.dockingContext) {
                     throw new TypeError('dockingContext is missing on Landed ship');
                 }
-                const landedObject = this.target.dockingContext.landedObject;
-                if (landedObject && this.ship.dockingContext.landedObject !== landedObject) {
+                const landedObject = this.target.dockingContext.target;
+                if (landedObject && this.ship.dockingContext.target !== landedObject) {
                     this.ship.dockingContext.takeOff();
                     this.state = 'Starting';
                     this.debugLog(() => console.log(`${this.constructor.name}: Transitioned to Starting to land on target's planet ${landedObject.name}`));
@@ -291,7 +291,7 @@ export class EscortAutopilot extends Autopilot {
 
         // Handle the escorted ship landing or landed
         if (this.target.state === 'Landing' || this.target.state === 'Landed') {
-            const landedObject = this.target.dockingContext?.landedObject;
+            const landedObject = this.target.dockingContext?.target;
             if (!landedObject) {
                 this.error = 'Target landed but no landed object set!';
                 this.subAutopilot.stop();
@@ -463,7 +463,7 @@ export class EscortAutopilot extends Autopilot {
                 this.subAutopilot = null;
                 this.waitTime = randomBetween(this.waitTimeMin, this.waitTimeMax);
                 this.state = 'Waiting';
-                this.debugLog(() => console.log(`${this.constructor.name}: Landing complete, transitioned to Waiting on ${this.ship.dockingContext?.landedObject?.name || 'unknown'}`));
+                this.debugLog(() => console.log(`${this.constructor.name}: Landing complete, transitioned to Waiting on ${this.ship.dockingContext?.target?.name || 'unknown'}`));
             } else {
                 console.warn('Landing completed but ship not landed; resetting');
                 this.subAutopilot = null;

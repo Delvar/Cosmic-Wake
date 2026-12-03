@@ -8,6 +8,7 @@ import { isValidTarget } from '/src/core/gameObject.js';
 import { normaliseAngle } from '/src/core/utils.js';
 import { GameManager } from '/src/core/game.js';
 import { PlayerPilot } from '/src/pilot/playerPilot.js';
+import { DockingContext } from '/src/ship/dockingContext.js';
 
 /**
  * Autopilot that uses FlyToTargetAutopilot to approach a disabled ship, then initiate boarding to capture it.
@@ -23,6 +24,8 @@ export class BoardShipAutopilot extends Autopilot {
         super(ship, target);
         /** @type {Vector2D} Distance vector from ship to target ship. */
         this._scratchDistanceToTarget = new Vector2D(0.0, 0.0);
+        /** @type {DockingContext|null} The docking context this autopilot owns. */
+        this._ownedDockingContext = null;
 
         if (new.target === BoardShipAutopilot) Object.seal(this);
     }
@@ -58,12 +61,8 @@ export class BoardShipAutopilot extends Autopilot {
             return;
         }
 
-        // Ensure boarding ship has a pending docking context
-        if (!this.ship.dockingContext) {
-            this.ship.createDockingContext(this.target, 'pending');
-        }
-
         // Initialize sub-autopilot to approach the target ship
+        // Docking context will be created in update() when ship is Flying (after takeoff)
         this.subAutopilot = new FlyToTargetAutopilot(this.ship, this.target, this.target.radius, Ship.LANDING_SPEED);
         this.subAutopilot.start();
     }
@@ -100,7 +99,24 @@ export class BoardShipAutopilot extends Autopilot {
                 }
                 this.subAutopilot = null; // Sub-pilot done, proceed to boarding check
             }
+        } else if (this.ship.state === 'TakingOff') {
+            // Wait for takeoff to complete and old context to be destroyed
+            return;
         } else if (this.ship.state === 'Flying') {
+            // Create our docking context if we don't own one yet
+            if (!this.ship.dockingContext) {
+                this.ship.createDockingContext(this.target, 'pending');
+                this._ownedDockingContext = this.ship.dockingContext;
+            }
+
+            // Ownership guard: abort if ship has a foreign docking context
+            if (this.ship.dockingContext && this.ship.dockingContext !== this._ownedDockingContext) {
+                this.error = 'Foreign docking context present; aborting boarding';
+                this.debugLog(() => console.log(`${this.constructor.name}: Foreign docking context present; aborting boarding`, this.ship.dockingContext, this._ownedDockingContext, this.ship.dockingContext));
+                this.stop();
+                return;
+            }
+
             // Check distance to target ship for boarding readiness
             this._scratchDistanceToTarget.set(this.ship.position).subtractInPlace(this.target.position);
             const distanceToTargetCenter = this._scratchDistanceToTarget.magnitude();
@@ -140,8 +156,12 @@ export class BoardShipAutopilot extends Autopilot {
             // Wait for boarding action to complete (e.g., animation or timer)
         } else if (this.ship.state === 'Landed') {
             //TODO: FIXME: let AI decide what to do here.
-            // Boarding completed successfully, capture the ship
-            if (this.ship.dockingContext && this.ship.dockingContext.landedObject instanceof Ship && (!(this.ship.pilot instanceof PlayerPilot))) {
+            //Boarding completed successfully, capture the ship if an AI player
+            if (this._ownedDockingContext && this.ship.dockingContext &&
+                this._ownedDockingContext == this.ship.dockingContext &&
+                this._ownedDockingContext?.requester == this.ship &&
+                this._ownedDockingContext.target instanceof Ship &&
+                !(this.ship.pilot instanceof PlayerPilot)) {
                 this.ship.dockingContext.capture();
             }
             this.completed = true;
@@ -159,12 +179,16 @@ export class BoardShipAutopilot extends Autopilot {
      */
     stop() {
         if (this.subAutopilot) this.subAutopilot.stop();
-        // Clear docking context from both ships on abort (only if not in landing/takeoff)
-        const landingStates = ['Landing', 'Landed', 'TakingOff'];
-        if (this.ship.dockingContext && this.ship.dockingContext.requester === this.ship && !landingStates.includes(this.ship.state)) {
-            console.log('[BoardShipAutopilot] stop: clearing dockingContext, ship state:', this.ship.state);
-            this.ship.dockingContext.clearFromShips();
-            this.ship.dockingContext = null;
+        // Only clear the docking context if we own it
+        if (this.ship.dockingContext && this.ship.dockingContext === this._ownedDockingContext) {
+            if (this.completed) {
+                this.debugLog(() => console.log(`${this.constructor.name}: stop, completed ship.state:`, this.ship.state, this.ship, this.ship.dockingContext));
+            } else {
+                this.debugLog(() => console.log(`${this.constructor.name}: stop, clearing dockingContext ship.state:`, this.ship.state, this.ship, this.ship.dockingContext));
+                this.ship.dockingContext.clearFromShips();
+                this.ship.dockingContext = null;
+            }
+            this._ownedDockingContext = null;
         }
         super.stop();
     }

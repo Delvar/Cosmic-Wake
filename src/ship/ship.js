@@ -276,7 +276,7 @@ export class Ship extends GameObject {
         if (this.dockingContext) {
             this.dockingContext.dispose();
         }
-        this.dockingContext = new DockingContext(landedObject, this, landedObject instanceof Ship ? landedObject : null, status);
+        this.dockingContext = new DockingContext(landedObject, this, status);
     }
 
     /**
@@ -552,10 +552,10 @@ export class Ship extends GameObject {
      */
     despawn() {
         super.despawn();
-        if (this.dockingContext?.landedObject) {
+        if (this.dockingContext?.target) {
             // Remove the ship from the landed object (e.g., planet) if applicable
-            if (this.dockingContext.landedObject instanceof CelestialBody) {
-                this.dockingContext.landedObject.removeLandedShip(this);
+            if (this.dockingContext.target instanceof CelestialBody) {
+                this.dockingContext.target.removeLandedShip(this);
             }
         }
         console.log(`${this.constructor.name}: DESPAWN ${this.getName()}`);
@@ -702,7 +702,7 @@ export class Ship extends GameObject {
      * @returns {boolean} True if started successfully.
      */
     startMining() {
-        if (this.state === 'Landed' && this.dockingContext?.landedObject instanceof Asteroid && !this.isCargoFull()) {
+        if (this.state === 'Landed' && this.dockingContext?.target instanceof Asteroid && !this.isCargoFull()) {
             this.miningEnabled = true;
             this.uiLog('Mining started');
             return true;
@@ -785,23 +785,23 @@ export class Ship extends GameObject {
             }
 
             this.setState('Landing');
-            this.startPosition.set(this.velocity).multiplyInPlace(1.0 / 60.0).addInPlace(this.position).subtractInPlace(this.dockingContext.landedObject.position);
-            if (this.dockingContext.landedObject instanceof Planet) {
+            this.startPosition.set(this.velocity).multiplyInPlace(1.0 / 60.0).addInPlace(this.position).subtractInPlace(this.dockingContext.target.position);
+            if (this.dockingContext.target instanceof Planet) {
                 this.endPosition.set(this.position)
-                    .subtractInPlace(this.dockingContext.landedObject.position)
+                    .subtractInPlace(this.dockingContext.target.position)
                     .normaliseInPlace()
-                    .multiplyInPlace(this.dockingContext.landedObject.radius * randomBetween(-0.75, 0.75));
+                    .multiplyInPlace(this.dockingContext.target.radius * randomBetween(-0.75, 0.75));
                 if (this.trail) {
                     // Increase trail decay during landing
                     this.trail.decayMultiplier = 2.0;
                 }
-            } else if (this.dockingContext.landedObject instanceof Asteroid) {
+            } else if (this.dockingContext.target instanceof Asteroid) {
                 this.endPosition.set(0.0, 0.0);
                 this.startAngle = this.angle;
             }
             this.isThrusting = false;
             this.isBraking = false;
-            this.uiLog(`Landing initiated on ${this.dockingContext.landedObject.constructor.name} ${this.dockingContext.landedObject.name || ''}`);
+            this.uiLog(`Landing initiated on ${this.dockingContext.target.constructor.name} ${this.dockingContext.target.name || ''}`);
             return true;
         }
         this.uiLog('Landing aborted: cannot land on target');
@@ -816,7 +816,7 @@ export class Ship extends GameObject {
     initiateBoarding(target) {
         if (this.canBoard(target)) {
             // Reuse existing pending context if present, otherwise create new active one
-            if (this.dockingContext && this.dockingContext.landedObject === target && this.dockingContext.status === 'pending') {
+            if (this.dockingContext && this.dockingContext.target === target && this.dockingContext.status === 'pending') {
                 this.dockingContext.status = 'active';
             } else {
                 // Create a docking context for this boarded ship
@@ -828,12 +828,12 @@ export class Ship extends GameObject {
             }
 
             this.setState('Landing');
-            this.startPosition.set(this.velocity).multiplyInPlace(1.0 / 60.0).addInPlace(this.position).subtractInPlace(this.dockingContext.landedObject.position);
+            this.startPosition.set(this.velocity).multiplyInPlace(1.0 / 60.0).addInPlace(this.position).subtractInPlace(this.dockingContext.target.position);
             this.endPosition.set(0.0, 0.0);
             this.startAngle = this.angle;
             this.isThrusting = false;
             this.isBraking = false;
-            this.uiLog(`Boarding ${this.dockingContext.landedObject.name || 'disabled ship'}`);
+            this.uiLog(`Boarding ${this.dockingContext.target.name || 'disabled ship'}`);
             return true;
         }
         this.uiLog('Boarding aborted: target not boardable');
@@ -845,7 +845,7 @@ export class Ship extends GameObject {
      * @returns {boolean} True if takeoff is initiated, false otherwise.
      */
     initiateTakeoff() {
-        const landedObject = this.dockingContext?.landedObject;
+        const landedObject = this.dockingContext?.target;
 
         if (this.state !== 'Landed' || !landedObject) {
             this.uiLog('Takeoff aborted: not landed on any object');
@@ -1272,37 +1272,37 @@ export class Ship extends GameObject {
         }
 
         // Adjust scale based on target type
-        if (this.dockingContext.landedObject instanceof Planet) {
+        if (this.dockingContext.target instanceof Planet) {
             this.shipScale = 1.0 - t; // Shrink from 1.0 to 0.0 for planets
-        } else if (this.dockingContext.landedObject instanceof Asteroid) {
+        } else if (this.dockingContext.target instanceof Asteroid) {
             this.shipScale = lerp(1.0, 0.8, t); // Shrink from 1.0 to 0.8 for asteroids
             // Rotate with asteroid's spin
-            const currentAngularVelocity = t * this.dockingContext.landedObject.spinSpeed;
+            const currentAngularVelocity = t * this.dockingContext.target.spinSpeed;
             this.angle = normaliseAngle(this.angle + currentAngularVelocity * deltaTime);
-        } else if (this.dockingContext.landedObject instanceof Ship) {
-            this.angle = normaliseAngle(lerp(this.startAngle, this.dockingContext.landedObject.angle, t));
+        } else if (this.dockingContext.target instanceof Ship) {
+            this.angle = normaliseAngle(lerp(this.startAngle, this.dockingContext.target.angle, t));
         }
 
         // Interpolate position
-        this.position.lerpInPlace(this.startPosition, this.endPosition, t).addInPlace(this.dockingContext.landedObject.position);
+        this.position.lerpInPlace(this.startPosition, this.endPosition, t).addInPlace(this.dockingContext.target.position);
 
         // Complete landing when animation finishes
         if (t >= 1.0) {
             this.setState('Landed');
             //this.uiLog(`Landing complete on ${this.dockingContext.landedObject.constructor.name} ${this.dockingContext.landedObject.name || ''}`);
-            if (this.dockingContext.landedObject instanceof Planet) {
+            if (this.dockingContext.target instanceof Planet) {
                 this.shipScale = 0.0;
-                this.dockingContext.landedObject.addLandedShip(this);
+                this.dockingContext.target.addLandedShip(this);
                 //FIXME: add a shield method to instant recharge.
                 this.shield.state = Shield.State.ACTIVE_UP;
                 this.shield.strength = this.shield.maxStrength;
                 this.trail.clear();
-            } else if (this.dockingContext.landedObject instanceof Asteroid) {
+            } else if (this.dockingContext.target instanceof Asteroid) {
                 this.shipScale = 0.8;
-                this.startAngle = normaliseAngle(this.angle - this.dockingContext.landedObject.spin);
-            } else if (this.dockingContext.landedObject instanceof Ship) {
-                this.position.set(this.endPosition).addInPlace(this.dockingContext.landedObject.position);
-                this.angle = this.dockingContext.landedObject.angle;
+                this.startAngle = normaliseAngle(this.angle - this.dockingContext.target.spin);
+            } else if (this.dockingContext.target instanceof Ship) {
+                this.position.set(this.endPosition).addInPlace(this.dockingContext.target.position);
+                this.angle = this.dockingContext.target.angle;
             }
         }
     }
@@ -1313,20 +1313,20 @@ export class Ship extends GameObject {
      * @returns {void}
      */
     updateLanded(deltaTime) {
-        if (this.dockingContext?.landedObject instanceof Asteroid) {
+        if (this.dockingContext?.target instanceof Asteroid) {
             // Stay attached to asteroid, matching position, velocity, and rotation
-            this.position.set(this.dockingContext.landedObject.position);
-            this.velocity.set(this.dockingContext.landedObject.velocity);
-            this.angle = this.dockingContext.landedObject.spin + this.startAngle;
-        } else if (this.dockingContext?.landedObject instanceof Ship) {
-            const ship = this.dockingContext.landedObject;
+            this.position.set(this.dockingContext.target.position);
+            this.velocity.set(this.dockingContext.target.velocity);
+            this.angle = this.dockingContext.target.spin + this.startAngle;
+        } else if (this.dockingContext?.target instanceof Ship) {
+            const ship = this.dockingContext.target;
             this.velocity.set(ship.velocity);
             this.position.set(ship.position);
             this.angle = ship.angle;
         }
 
         // Mining logic
-        if (this.dockingContext?.landedObject instanceof Asteroid && this.miningEnabled && !this.isCargoFull()) {
+        if (this.dockingContext?.target instanceof Asteroid && this.miningEnabled && !this.isCargoFull()) {
             this.miningTimer += deltaTime;
             if (this.miningTimer >= 1.0) {
                 this.miningTimer = 0.0;
@@ -1354,7 +1354,7 @@ export class Ship extends GameObject {
             throw new TypeError('dockingContext is missing on Landed ship');
         }
 
-        const landedObject = this.dockingContext.landedObject;
+        const landedObject = this.dockingContext.target;
         const t = Math.min(this.animationTime / this.animationLandingDuration, 1.0);
 
         // Adjust scale based on target type
@@ -1366,6 +1366,7 @@ export class Ship extends GameObject {
             //No animation for ships
             this.setState('Flying');
             this.shipScale = 1.0;
+            this.destroyDockingContext();
         }
 
         // Interpolate position and angle

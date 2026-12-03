@@ -92,7 +92,7 @@ export class FlyToTargetAutopilot extends Autopilot {
             if (!this.ship.dockingContext) {
                 throw new TypeError('dockingContext is missing on Landed ship');
             }
-            if (this.ship.dockingContext.landedObject === this.target) {
+            if (this.ship.dockingContext.target === this.target) {
                 this.completed = true;
                 this.stop();
             } else {

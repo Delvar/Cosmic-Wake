@@ -156,7 +156,7 @@ export class OfficerJob extends Job {
      * @returns {void}
      */
     updateBoarding(_deltaTime, _gameManager) {
-        if (this.ship.state === 'Landed' && this.ship.dockingContext?.landedObject instanceof Ship) {
+        if (this.ship.state === 'Landed' && this.ship.dockingContext?.target instanceof Ship) {
             // Boarding complete, transition to Boarded
             this.state = 'Boarded';
             this.debugLog(() => console.log(`${this.constructor.name}: Boarding complete, transitioning to Boarded`));
@@ -187,7 +187,7 @@ export class OfficerJob extends Job {
      * @returns {void}
      */
     updateLanding(_deltaTime, _gameManager) {
-        if (this.ship.state === 'Landed' && this.ship.dockingContext?.landedObject instanceof Planet) {
+        if (this.ship.state === 'Landed' && this.ship.dockingContext?.target instanceof Planet) {
             // Landed on planet, transition to Landed
             this.state = 'Landed';
             this.debugLog(() => console.log(`${this.constructor.name}: Landed on planet, transitioning to Landed`));

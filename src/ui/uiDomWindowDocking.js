@@ -140,7 +140,7 @@ export class UiDomWindowDocking extends UiDomWindow {
         }
 
         // Diff against last displayed values to avoid unnecessary DOM updates
-        let landedObjectName = this.dockingContext.landedObject.name;
+        let landedObjectName = this.dockingContext.target.name;
 
         if (landedObjectName !== this._lastDisplayed.landedObjectName) {
             this.dockingName.textContent = landedObjectName;

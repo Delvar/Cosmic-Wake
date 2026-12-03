@@ -95,11 +95,11 @@ export class MinerJob extends Job {
             if (!this.ship.dockingContext) {
                 throw new TypeError('dockingContext is missing on Landed ship');
             }
-            if (this.ship.dockingContext.landedObject === this.homePlanet) {
+            if (this.ship.dockingContext.target === this.homePlanet) {
                 this.waitTime = randomBetween(this.waitTimeMin, this.waitTimeMax);
                 this.state = 'WaitingOnHomePlanet';
                 this.debugLog(() => console.log(`${this.constructor.name}: Landed on home planet, transitioning to WaitingOnHomePlanet`));
-            } else if (this.ship.dockingContext?.landedObject === this.targetAsteroid) {
+            } else if (this.ship.dockingContext?.target === this.targetAsteroid) {
                 this.waitTime = randomBetween(this.waitTimeMin, this.waitTimeMax);
                 this.state = 'Mining';
                 this.debugLog(() => console.log(`${this.constructor.name}: Landed on asteroid, transitioning to Mining`));
@@ -132,7 +132,7 @@ export class MinerJob extends Job {
             this.pilot.setAutopilot(new LandOnAsteroidAutopilot(this.ship, this.targetAsteroid));
         }
         if (this.pilot.autopilot == null || this.pilot.autopilot.isComplete()) {
-            if (this.ship.state === 'Landed' && this.ship.dockingContext?.landedObject === this.targetAsteroid) {
+            if (this.ship.state === 'Landed' && this.ship.dockingContext?.target === this.targetAsteroid) {
                 this.waitTime = this.miningTime;
                 this.state = 'Mining';
             } else {
@@ -171,7 +171,7 @@ export class MinerJob extends Job {
      */
     updateFlyingToHomePlanet(_deltaTime, _gameManager) {
         if (this.pilot.autopilot == null || this.pilot.autopilot.isComplete()) {
-            if (this.ship.state === 'Landed' && this.ship.dockingContext?.landedObject === this.homePlanet) {
+            if (this.ship.state === 'Landed' && this.ship.dockingContext?.target === this.homePlanet) {
                 this.waitTime = randomBetween(this.waitTimeMin, this.waitTimeMax);
                 this.state = 'WaitingOnHomePlanet';
             } else {

@@ -182,7 +182,7 @@ export class PlayerPilot extends Pilot {
             if (!this.ship.dockingContext) {
                 throw new TypeError('dockingContext is missing on Landed ship');
             }
-            if (this.ship.dockingContext.landedObject instanceof Planet) {
+            if (this.ship.dockingContext.target instanceof Planet) {
                 this.ship.dockingContext.takeOff();
                 return;
             }
@@ -346,7 +346,7 @@ export class PlayerPilot extends Pilot {
      * @returns {void}
      */
     handleAsteroidLanding(_deltaTime, _gameManager) {
-        if (this.ship.state === 'Landed' && this.ship.dockingContext?.landedObject instanceof Asteroid) {
+        if (this.ship.state === 'Landed' && this.ship.dockingContext?.target instanceof Asteroid) {
             this.ship.dockingContext.takeOff();
             return;
         }
@@ -462,7 +462,7 @@ export class PlayerPilot extends Pilot {
      * @returns {void}
      */
     handleBoardingShipSelection(_deltaTime, _gameManager) {
-        if (this.ship.state === 'Landed' && this.ship.dockingContext?.landedObject instanceof Ship) {
+        if (this.ship.state === 'Landed' && this.ship.dockingContext?.target instanceof Ship) {
             this.ship.dockingContext.takeOff();
             return;
         }

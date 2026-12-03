@@ -719,7 +719,7 @@ export class GameManager {
                 let excessCount = aiCount - system.maxAiShips;
                 for (let i = 0.0; i < systemShipsLength && excessCount > 0.0; i++) {
                     const ship = system.ships[i];
-                    if (ship.pilot instanceof AiPilot && ship.state === 'Landed' && ship.dockingContext?.landedObject instanceof Planet) {
+                    if (ship.pilot instanceof AiPilot && ship.state === 'Landed' && ship.dockingContext?.target instanceof Planet) {
                         let despawn = false;
                         if (ship.faction === civilianFaction) {
                             _civilianCount--;

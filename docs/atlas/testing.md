@@ -12,6 +12,7 @@
 - Use manual browser testing by opening or refreshing `index.html`.
 - Validate gameplay, rendering, and AI behaviour in the browser.
 - Use `npm run lint` to catch JavaScript/ESLint issues.
+- For faster targeted checks on changed files only, run `npm run lint -- --files "src\path\to\file.js"` (accepts one or more files).
 
 ## Practical guidance
 

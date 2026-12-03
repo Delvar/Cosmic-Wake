@@ -66,8 +66,8 @@ export class WandererJob extends Job {
      */
     setInitialLastVisited() {
         this.debugLog(() => console.log(`${this.constructor.name}: Setting initial lastVisited, ship state: ${this.ship.state}`));
-        if (this.ship.state === 'Landed' && this.ship.dockingContext?.landedObject instanceof Planet) {
-            this.lastVisited = this.ship.dockingContext.landedObject;
+        if (this.ship.state === 'Landed' && this.ship.dockingContext?.target instanceof Planet) {
+            this.lastVisited = this.ship.dockingContext.target;
         } else {
             this.lastVisited = this.ship.starSystem.getClosestJumpGatePlanet(this.ship, null);
         }
@@ -181,8 +181,8 @@ export class WandererJob extends Job {
                 this.state = 'Planning';
                 this.debugLog(() => console.log(`${this.constructor.name}: Jump complete, transitioning to Planning`));
             } else if (this.pilot.autopilot instanceof LandOnPlanetAutopilot) {
-                if (this.ship.dockingContext?.landedObject instanceof Planet) {
-                    this.lastVisited = this.ship.dockingContext?.landedObject;
+                if (this.ship.dockingContext?.target instanceof Planet) {
+                    this.lastVisited = this.ship.dockingContext?.target;
                 }
                 this.waitTime = 5.0 + Math.random() * 5.0;
                 this.state = 'Waiting';

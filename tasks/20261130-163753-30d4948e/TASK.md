@@ -1,8 +1,8 @@
 # Refactor ship-to-ship docking system
 
-- STATUS: TODO
+- STATUS: DEV
 - PRIORITY: 50
-- TAGS: game,roadmap,docking
+- TAGS: game, roadmap, docking
 - DEPENDS_ON: 
 - ASSIGNEE: 
 
@@ -10,7 +10,12 @@
 Currently docking is one-sided and fragile. Refactor so that when two ships dock, both receive a shared DockingContext object.
 
 ## Acceptance criteria
-- [ ] Currently docking is one-sided and fragile. Refactor so that when two ships dock, both receive a shared DockingContext object. This will: - Allow controlled docking with friendly ships for cargo/fuel/crew transfer. - Prevent multiple ships docking to the same target (limit to 1). - Enable staying docked after boarding a disabled ship (for repairs, shield sharing, crew transfer, etc.). - When two AI ships dock, designate a clear manager ship that controls all actions to prevent conflicting behaviour (e.g. fuel ping-ponging). - Keep player in primary control in most cases.
+- [ ] Shared DockingContext held by both ships (requester + target)
+- [ ] 1-dock limit enforced on disabled targets via pending/active status
+- [ ] requestDock + abort on concurrent claim for escorts and disabled
+- [ ] transferCommand + hasTransferCommandAction post-capture for pilot swap
+- [ ] clearFromShips + ownership guards prevent cross-context leaks
+- [ ] undock/capture actions work for disabled + open path to non-disabled escort docking
 
 ## Context and relevant files
 [Fix Docking with disabled ship](../20261130-163848-7b8fd23b/TASK.md)
@@ -26,5 +31,17 @@ Autopilot aborts "Dock already claimed" because check doesn't recognise shared c
 
 ### 2026-12-01T20:15Z fix implemented
 Added `requester` and `target` to DockingContext. Updated canBoard to allow own context. Updated BoardShipAutopilot to recognise own context and continue, abort only for other ships' active context. Added clearFromShips() and cleanup in autopilot stop(). Lint clean.
+
+### 2026-12-04T13:49:23Z started
+
+Work started.
+
+### 2026-12-04T13:49:32Z note
+
+2026-12-04: Recent commits (8a40182, ef3c0d7) completed DockingContext rename landedObject > target + full ownership model (requester/target/clearFromShips). Refactor now directly enables disabled-ship fix (7b8fd23b) and non-disabled escort docking (dbc6c949) by providing shared context and undock/capture primitives.
+
+### 2026-12-04T15:05:45Z criteria replaced
+
+Full criteria block updated.
 
 ## Completion evidence

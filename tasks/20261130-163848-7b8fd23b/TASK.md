@@ -10,7 +10,12 @@
 When boarding a ship, another ship can also board the same ship and captures it and it starts moving off, first limit the number of ships that can dock to 1, also check if the docked ship is now not disabled, is moving etc so undock automatically.
 
 ## Acceptance criteria
-- [ ] When boarding a ship, another ship can also board the same ship and captures it and it starts moving off, first limit the number of ships that can dock to 1, also check if the docked ship is now not disabled, is moving etc so undock automatically.
+- [ ] 1-dock limit on disabled ships (pending/active claim)
+- [ ] requestDock/abort on concurrent dock attempt
+- [ ] undock auto when target no longer disabled/moving
+- [ ] transferCommand post-capture for pilot swap
+- [ ] clearFromShips ownership guards
+- [ ] extend to non-disabled escort docking
 
 ## Context and relevant files
 [Refactor ship-to-ship docking system](../20261130-163753-30d4948e/TASK.md)
@@ -33,5 +38,9 @@ Autopilot aborts "Dock already claimed" because check doesn't recognise shared c
 
 ### 2026-12-01T20:15Z fix implemented
 Added `requester` and `target` to DockingContext. Updated canBoard to allow own context. Updated BoardShipAutopilot to recognise own context and continue, abort only for other ships' active context. Added clearFromShips() and cleanup in autopilot stop(). Lint clean.
+
+### 2026-12-04T15:06:00Z criteria replaced
+
+Full criteria block updated.
 
 ## Completion evidence

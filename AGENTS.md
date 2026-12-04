@@ -20,6 +20,7 @@ Read these only when they apply:
 - Before editing, list the files, the check you will run, and the risk.
 - Use UK English in names, comments, and documentation.
 - Exclude all .md files from lint runs (npm run lint targets only source).
+- On Windows (pwsh default shell), use ; or separate bash calls instead of && (pwsh does not support && as statement separator).
 
 ## Tasks
 

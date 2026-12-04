@@ -19,6 +19,7 @@ Read these only when they apply:
 - Update the atlas page when behaviour, structure, or the way to test it changes.
 - Before editing, list the files, the check you will run, and the risk.
 - Use UK English in names, comments, and documentation.
+- Exclude all .md files from lint runs (npm run lint targets only source).
 
 ## Tasks
 

@@ -24,3 +24,7 @@ CLI examples (always `--json` first):
 - note (pass current revision): `python .../msg_tasks.py --json note <tid> --if-revision <rev> --text "..."`
 
 Common agent flow: show (get revision) → start (with revision) → note/block/update (with revision) → complete/cancel.
+
+Update now supports granular criteria (--criteria-add etc, multiple via repeat flag) and tag list ops (--tag-add/--tag-remove/--tag-replace mirroring criteria). --limit/--tag etc must appear before the subcommand or only on list/summary.
+
+See references/task-lifecycle-directives.md for mandatory update rules (criteria, notes, DEV transition, purpose enrichment). These are injected into project-planning.md on skill use.

@@ -19,3 +19,6 @@ Agent work items live in `tasks/<id>/TASK.md`. Change them only through:
 - A task is ready only when it is `TODO` and every dependency is `DONE`.
 - Do not mark a task `DONE` while any criterion is still unchecked.
 - Creating or recommending a task does not start the work.
+- Always run `start` on a TODO task before work begins (marks DEV automatically).
+- Live-update acceptance criteria and enrich purpose/description as requirements/features are confirmed or refined (simple bug fix may grow to "refactor X + integrate Y").
+- Add one `note` per decision point or batch of related changes (info is key; refactor notes later if verbose).

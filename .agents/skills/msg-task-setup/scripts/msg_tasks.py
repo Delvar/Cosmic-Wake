@@ -205,6 +205,59 @@ def unchecked_criteria(task):
     ]
 
 
+def _criteria_lines(task):
+    text = task["sections"].get("Acceptance criteria", "")
+    return text.splitlines() if text else []
+
+
+def _set_criteria(task, lines):
+    task["sections"]["Acceptance criteria"] = "\n".join(lines).strip()
+
+
+def normalize_newlines(text):
+    if not text:
+        return text
+    return text.replace("\\n", "\n").replace("\r\n", "\n")
+
+
+def add_criterion(task, text):
+    lines = _criteria_lines(task)
+    lines.append(f"- [ ] {text.strip()}")
+    _set_criteria(task, lines)
+    append_progress(task, "criteria added", text.strip())
+
+
+def mark_criterion_done(task, index):
+    lines = _criteria_lines(task)
+    if index < 1 or index > len(lines):
+        raise TaskError(f"Criteria index {index} out of range (1-{len(lines)}).")
+    line = lines[index-1]
+    if line.strip().startswith("- [ ]"):
+        lines[index-1] = line.replace("- [ ]", "- [x]", 1)
+        _set_criteria(task, lines)
+        append_progress(task, "criteria completed", f"Marked #{index} done.")
+    else:
+        raise TaskError(f"Criteria #{index} already done or not a checkbox.")
+
+
+def update_criterion(task, index, text):
+    lines = _criteria_lines(task)
+    if index < 1 or index > len(lines):
+        raise TaskError(f"Criteria index {index} out of range (1-{len(lines)}).")
+    lines[index-1] = f"- [ ] {text.strip()}"
+    _set_criteria(task, lines)
+    append_progress(task, "criteria updated", f"#{index}: {text.strip()}")
+
+
+def delete_criterion(task, index):
+    lines = _criteria_lines(task)
+    if index < 1 or index > len(lines):
+        raise TaskError(f"Criteria index {index} out of range (1-{len(lines)}).")
+    removed = lines.pop(index-1)
+    _set_criteria(task, lines)
+    append_progress(task, "criteria deleted", f"Removed #{index}: {removed.strip()}")
+
+
 def append_progress(task, heading, text):
     note = f"### {now_stamp()} {heading}\n\n{text}".strip()
     current = task["sections"].get("Progress and decisions", "").strip()
@@ -377,11 +430,11 @@ def summary_command(args):
 
 
 def create_command(args):
-    purpose = args.purpose or ""
+    purpose = normalize_newlines(args.purpose or "")
     if args.purpose_file:
-        purpose = Path(args.purpose_file).read_text(encoding="utf-8").strip()
+        purpose = normalize_newlines(Path(args.purpose_file).read_text(encoding="utf-8").strip())
     elif args.stdin:
-        purpose = sys.stdin.read().strip()
+        purpose = normalize_newlines(sys.stdin.read().strip())
     task = {
         "title": args.title,
         "status": "TODO",
@@ -392,9 +445,9 @@ def create_command(args):
         "resume_status": "",
         "sections": {
             "Purpose": purpose,
-            "Acceptance criteria": args.criteria or "- [ ] Define the checkable outcome.",
-            "Context and relevant files": args.context or "",
-            "Progress and decisions": args.progress or f"### {now_stamp()} opened\n\nTask created.",
+            "Acceptance criteria": normalize_newlines(args.criteria or "- [ ] Define the checkable outcome."),
+            "Context and relevant files": normalize_newlines(args.context or ""),
+            "Progress and decisions": normalize_newlines(args.progress or f"### {now_stamp()} opened\n\nTask created."),
             "Completion evidence": "",
         },
     }
@@ -434,6 +487,12 @@ def update_command(args):
             task["priority"] = args.priority
         if args.tag is not None:
             task["tags"] = args.tag
+        if args.tag_add:
+            task["tags"] = list(set(task.get("tags", [])) | set(args.tag_add))
+        if args.tag_remove:
+            task["tags"] = [t for t in task.get("tags", []) if t not in args.tag_remove]
+        if args.tag_replace:
+            task["tags"] = args.tag_replace
         if args.depends is not None:
             task["depends_on"] = args.depends
         if args.assignee is not None:
@@ -442,8 +501,30 @@ def update_command(args):
             prose = read_prose(args)
             if not prose:
                 raise TaskError("Section update needs --text, --text-file, or --stdin.", code=2)
+            prose = normalize_newlines(prose)
             task["sections"][args.section] = prose
             append_progress(task, "section updated", f"Updated {args.section}.")
+        if args.criteria_add:
+            add_criterion(task, args.criteria_add)
+        if args.criteria_done:
+            for idx in args.criteria_done:
+                mark_criterion_done(task, idx)
+        if args.criteria_update:
+            prose = read_prose(args)
+            if not prose:
+                raise TaskError("Criteria update needs --text.", code=2)
+            for idx in args.criteria_update:
+                update_criterion(task, idx, prose)
+        if args.criteria_delete:
+            for idx in sorted(args.criteria_delete, reverse=True):
+                delete_criterion(task, idx)
+        if args.criteria_replace:
+            prose = read_prose(args)
+            if not prose:
+                raise TaskError("Criteria replace needs --text, --text-file, or --stdin.", code=2)
+            prose = normalize_newlines(prose)
+            task["sections"]["Acceptance criteria"] = prose
+            append_progress(task, "criteria replaced", "Full criteria block updated.")
 
     mutate(args, change)
 
@@ -573,7 +654,7 @@ Work on a task (always show first for revision):
 For agents and scripts:
   python .agents/skills/msg-task-setup/scripts/msg_tasks.py --json list --ready --limit 10
   python .agents/skills/msg-task-setup/scripts/msg_tasks.py --json show <id>
-  python .agents/skills/msg-task-setup/scripts/msg_tasks.py --json update <id> --if-revision <rev>
+  python .agents/skills/msg-task-setup/scripts/msg_tasks.py --json update <id> --if-revision <rev> [--section "Acceptance criteria" --text "..."] [--criteria-add "..." | --criteria-done N | --criteria-update N --text "..." | --criteria-delete N | --criteria-replace --text "..."]
 
   Put --json before the command. Exit codes: 0 success; 1 error; 2 usage; 3 conflict.
   See references/msg-task-management-spec.md for full spec and examples.""", epilog="Always use --json first for agents. Full lifecycle in the spec.", formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -620,8 +701,16 @@ For agents and scripts:
     update.add_argument("--section", choices=SECTIONS)
     update.add_argument("--priority", type=int)
     update.add_argument("--tag", action="append")
+    update.add_argument("--tag-add", dest="tag_add", action="append")
+    update.add_argument("--tag-remove", dest="tag_remove", action="append")
+    update.add_argument("--tag-replace", dest="tag_replace", action="append")
     update.add_argument("--depends", action="append")
     update.add_argument("--assignee")
+    update.add_argument("--criteria-add", dest="criteria_add")
+    update.add_argument("--criteria-done", type=int, dest="criteria_done", action="append")
+    update.add_argument("--criteria-update", type=int, dest="criteria_update", action="append")
+    update.add_argument("--criteria-delete", type=int, dest="criteria_delete", action="append")
+    update.add_argument("--criteria-replace", dest="criteria_replace", action="store_true")
     add_text_args(update)
 
     for name in ("note", "block", "complete", "cancel"):

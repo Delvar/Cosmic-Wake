@@ -243,6 +243,10 @@ export class DockingContext {
             this.requester.dockingContext = null;
         }
         if (this.target && this.target.dockingContext === this) {
+            if (this.target.state !== "Flying") {
+                console.log(`${this.constructor.name}: cleared from ship clearing target name: ${this.target.getName()}, state: ${this.target.state}`, this.target, this);
+                throw new TypeError(`${this.constructor.name}: cleared from ship clearing target name: ${this.target.getName()}, state: ${this.target.state}`);
+            }
             this.target.dockingContext = null;
         }
     }

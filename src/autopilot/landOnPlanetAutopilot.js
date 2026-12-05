@@ -8,6 +8,7 @@ import { isValidTarget } from '/src/core/gameObject.js';
 import { normaliseAngle } from '/src/core/utils.js';
 import { GameManager } from '/src/core/game.js';
 import { FlyToTargetAutopilot } from '/src/autopilot/flyToTargetAutopilot.js';
+import { DockingContext } from '/src/ship/dockingContext.js';
 
 /**
  * Autopilot that approaches a planet and transitions into the ship's landing sequence.
@@ -23,6 +24,8 @@ export class LandOnPlanetAutopilot extends Autopilot {
         super(ship, planet);
         /** @type {Vector2D} Distance vector from ship to target planet. */
         this._scratchDistanceToTarget = new Vector2D(0.0, 0.0);
+        /** @type {DockingContext|null} The docking context this autopilot owns. */
+        this._ownedDockingContext = null;
 
         if (new.target === LandOnPlanetAutopilot) Object.seal(this);
     }
@@ -70,6 +73,19 @@ export class LandOnPlanetAutopilot extends Autopilot {
         if (!this.target) {
             throw new TypeError('target is missing');
         }
+
+        if (this.ship.state === 'Flying') {
+            if (!this.ship.dockingContext) {
+                this.ship.createDockingContext(this.target, 'pending');
+                this._ownedDockingContext = this.ship.dockingContext;
+            }
+            if (this.ship.dockingContext && this.ship.dockingContext !== this._ownedDockingContext) {
+                this.error = 'Foreign docking context present; aborting landing';
+                this.stop();
+                return;
+            }
+        }
+
         if (this.subAutopilot && this.subAutopilot.active) {
             // Delegate to sub-pilot for approaching the planet
             this.subAutopilot.update(deltaTime, gameManager);
@@ -81,18 +97,17 @@ export class LandOnPlanetAutopilot extends Autopilot {
                 }
                 this.subAutopilot = null; // Sub-pilot done, proceed to landing check
             }
+        } else if (this.ship.state === 'TakingOff') {
+            return;
+
         } else if (this.ship.state === 'Flying') {
-            // Check distance to planet for landing readiness
             this._scratchDistanceToTarget.set(this.ship.position).subtractInPlace(this.target.position);
             const distanceToPlanetCenter = this._scratchDistanceToTarget.magnitude();
 
             if (distanceToPlanetCenter <= this.target.radius) {
                 if (this.target instanceof Planet && this.ship.canLand(this.target)) {
-                    // Initiate landing if conditions are met
                     this.ship.initiateLanding(this.target);
                 } else {
-                    // Slow down if not ready to land (e.g., speed too high)
-                    // TODO: Replace this hack with better approach tuning
                     this.ship.velocity.multiplyInPlace(1 - (0.5 * deltaTime));
                     this.ship.position.addInPlace(this._scratchTemp.set(this._scratchDistanceToTarget).multiplyInPlace(-0.5 * deltaTime));
                     this._scratchVelocityError.set(-this.ship.velocity.x, -this.ship.velocity.y);
@@ -102,18 +117,15 @@ export class LandOnPlanetAutopilot extends Autopilot {
                     this.ship.applyThrust(Math.abs(angleToDesired) < Math.PI / 12.0);
                 }
             } else {
-                // Overshot the planet; restart sub-pilot to re-approach
                 this.subAutopilot = new FlyToTargetAutopilot(this.ship, this.target, this.target.radius, Ship.LANDING_SPEED);
                 this.subAutopilot.start();
             }
         } else if (this.ship.state === 'Landing') {
             // Wait for landing animation to complete
         } else if (this.ship.state === 'Landed') {
-            // Landing completed successfully
             this.completed = true;
             this.stop();
         } else {
-            // Handle unexpected ship states (e.g., TakingOff, JumpingOut)
             this.error = `Unexpected ship state during landing: ${this.ship.state}`;
             this.stop();
         }
@@ -125,6 +137,13 @@ export class LandOnPlanetAutopilot extends Autopilot {
      */
     stop() {
         if (this.subAutopilot) this.subAutopilot.stop();
+        if (this.ship.dockingContext && this.ship.dockingContext === this._ownedDockingContext) {
+            if (!this.completed) {
+                this.ship.dockingContext.clearFromShips();
+                this.ship.dockingContext = null;
+            }
+            this._ownedDockingContext = null;
+        }
         super.stop();
     }
 }

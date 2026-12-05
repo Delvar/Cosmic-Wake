@@ -6,6 +6,7 @@ import { GameObject, isValidTarget } from '/src/core/gameObject.js';
 import { StarSystem } from '/src/starSystem/starSystem.js';
 import { Camera } from '/src/camera/camera.js';
 import { Colour } from '/src/core/colour.js';
+import { DockingContext } from '/src/ship/dockingContext.js';
 
 /**
  * @typedef {object} AsteroidCellData
@@ -522,6 +523,8 @@ export class Asteroid extends GameObject {
         this._scratchScreenPos = new Vector2D();
         /** @type {string} The name of the asteroid. */
         this.name = Math.floor(10000 + (Math.random() * 80000)).toString().padStart(4, '0') + '-' + Math.floor(Math.random() * 99).toString().padStart(2, '0');
+        /** @type {DockingContext|null} */
+        this.dockingContext = null;
 
         if (new.target === Asteroid) Object.seal(this);
     }

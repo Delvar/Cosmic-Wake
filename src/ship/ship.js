@@ -728,6 +728,7 @@ export class Ship extends GameObject {
      */
     canLand(target) {
         if (!target || !target.position || this.state !== 'Flying') return false;
+        if (target instanceof Asteroid && target.dockingContext && target.dockingContext.status === 'active' && target.dockingContext.requester !== this) return false;
 
         // Calculate distance to target center
         this._scratchDistanceToTarget.set(this.position).subtractInPlace(target.position);
@@ -777,8 +778,11 @@ export class Ship extends GameObject {
      */
     initiateLanding(target) {
         if (this.canLand(target)) {
-            // Create a docking context for this landed ship, for player and AI access.
-            this.createDockingContext(target);
+            if (this.dockingContext && this.dockingContext.target === target && this.dockingContext.status === 'pending') {
+                this.dockingContext.status = 'active';
+            } else {
+                this.createDockingContext(target);
+            }
 
             if (!this.dockingContext) {
                 throw new TypeError('dockingContext is missing on Landed ship');

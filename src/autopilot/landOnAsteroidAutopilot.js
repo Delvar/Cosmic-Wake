@@ -8,6 +8,7 @@ import { isValidTarget } from '/src/core/gameObject.js';
 import { FlyToTargetAutopilot } from '/src/autopilot/flyToTargetAutopilot.js';
 import { normaliseAngle } from '/src/core/utils.js';
 import { GameManager } from '/src/core/game.js';
+import { DockingContext } from '/src/ship/dockingContext.js';
 
 /**
  * Autopilot that approaches an asteroid and transitions the ship into a landing/mining action.
@@ -24,6 +25,8 @@ export class LandOnAsteroidAutopilot extends Autopilot {
         super(ship, asteroid);
         /** @type {Vector2D} Pre-allocated vector for distance calculations. */
         this._scratchDistanceToTarget = new Vector2D(0.0, 0.0);
+        /** @type {DockingContext|null} The docking context this autopilot owns. */
+        this._ownedDockingContext = null;
 
         if (new.target === LandOnAsteroidAutopilot) Object.seal(this);
     }
@@ -71,6 +74,17 @@ export class LandOnAsteroidAutopilot extends Autopilot {
         if (!this.target) {
             throw new TypeError('target is missing');
         }
+        if (this.ship.state === 'Flying') {
+            if (!this.ship.dockingContext) {
+                this.ship.createDockingContext(this.target, 'pending');
+                this._ownedDockingContext = this.ship.dockingContext;
+            }
+            if (this.ship.dockingContext && this.ship.dockingContext !== this._ownedDockingContext) {
+                this.error = 'Foreign docking context present; aborting landing';
+                this.stop();
+                return;
+            }
+        }
         if (this.subAutopilot && this.subAutopilot.active) {
             // Delegate to sub-pilot for approaching the asteroid
             this.subAutopilot.update(deltaTime, gameManager);
@@ -82,18 +96,31 @@ export class LandOnAsteroidAutopilot extends Autopilot {
                 }
                 this.subAutopilot = null; // Sub-pilot done, proceed to mining check
             }
+        } else if (this.ship.state === 'TakingOff') {
+            return;
         } else if (this.ship.state === 'Flying') {
-            // Check distance to asteroid for mining readiness
+            if (this.target.dockingContext && this.target.dockingContext.status === 'active' && this.target.dockingContext.requester !== this.ship) {
+                this.error = 'Dock already claimed by another ship';
+                this.stop();
+                return;
+            }
             this._scratchDistanceToTarget.set(this.ship.position).subtractInPlace(this.target.position);
             const distanceToAsteroidCenter = this._scratchDistanceToTarget.magnitude();
 
             if (distanceToAsteroidCenter <= this.target.radius) {
                 if (this.ship.canLand(this.target)) {
-                    // Initiate mining if conditions are met
+                    if (!this.target.dockingContext) {
+                        if (!this.ship.dockingContext) {
+                            this.ship.createDockingContext(this.target, 'pending');
+                        }
+                        this.target.dockingContext = this.ship.dockingContext;
+                        if (this.ship.dockingContext != null) {
+                            this.ship.dockingContext.status = 'active';
+                        }
+                    }
                     this.ship.initiateLanding(this.target);
                     return;
                 } else {
-                    // Slow down if not ready to mine (e.g., speed too high)
                     this._scratchVelocityError.set(this.target.velocity).subtractInPlace(this.ship.velocity);
                     const desiredAngle = Math.atan2(this._scratchVelocityError.x, -this._scratchVelocityError.y);
                     const angleToDesired = normaliseAngle(desiredAngle - this.ship.angle);
@@ -104,8 +131,6 @@ export class LandOnAsteroidAutopilot extends Autopilot {
                     }
                 }
             } else {
-                // Overshot the asteroid; restart sub-pilot to re-approach
-                this.debugLog(() => console.log(`${this.constructor.name}: Overshot ${this.target?.name || 'asteroid'}; restarting approach phase`));
                 this.subAutopilot = new FlyToTargetAutopilot(
                     this.ship,
                     this.target,
@@ -117,11 +142,9 @@ export class LandOnAsteroidAutopilot extends Autopilot {
         } else if (this.ship.state === 'Landing') {
             // Wait for landing animation to complete
         } else if (this.ship.state === 'Landed') {
-            // Mining started successfully; mark as complete
             this.completed = true;
             this.stop();
         } else {
-            // Handle unexpected states (e.g., TakingOff, JumpingOut)
             this.error = `Unexpected ship state during mining: ${this.ship.state}`;
             this.stop();
         }
@@ -134,6 +157,13 @@ export class LandOnAsteroidAutopilot extends Autopilot {
      */
     stop() {
         if (this.subAutopilot) this.subAutopilot.stop();
+        if (this.ship.dockingContext && this.ship.dockingContext === this._ownedDockingContext) {
+            if (!this.completed) {
+                this.ship.dockingContext.clearFromShips();
+                this.ship.dockingContext = null;
+            }
+            this._ownedDockingContext = null;
+        }
         super.stop();
     }
 }

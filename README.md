@@ -182,7 +182,16 @@ Jobs are not tied to pilot types, enabling creative combinations (e.g., a Pirate
 
 ## Notes For Contributors
 
+Install the development dependencies and run the lint checks with Node.js and npm. On Node.js 22, the locked dependencies require version 22.13.0 or newer:
+
+```powershell
+npm ci
+npm run lint
+```
+
+See [development checks](docs/atlas/testing.md) for targeted checks, autofixing, and editor diagnostics.
+
 - The project uses ES modules and is intended to be served as static files
 - There is no bundler or build pipeline
-- `jsconfig.json` and `eslint.config.mjs` are present for editor and linting support
+- `eslint.config.mjs` defines lint rules; `jsconfig.json` configures editor JavaScript type checking
 - The starfield can render via a worker when browser support is available

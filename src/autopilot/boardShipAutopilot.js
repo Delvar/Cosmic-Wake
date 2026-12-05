@@ -88,6 +88,21 @@ export class BoardShipAutopilot extends Autopilot {
             return;
         }
 
+        if (this.ship.state === 'Flying') {
+            // Create our docking context if we don't own one yet
+            if (!this.ship.dockingContext) {
+                this.ship.createDockingContext(this.target, 'pending');
+                this._ownedDockingContext = this.ship.dockingContext;
+            }
+            // Ownership guard: abort if ship has a foreign docking context
+            if (this.ship.dockingContext && this.ship.dockingContext !== this._ownedDockingContext) {
+                this.error = 'Foreign docking context present; aborting boarding';
+                this.debugLog(() => console.log(`${this.constructor.name}: Foreign docking context present; aborting boarding`, this.ship.dockingContext, this._ownedDockingContext, this.ship.dockingContext));
+                this.stop();
+                return;
+            }
+        }
+
         if (this.subAutopilot && this.subAutopilot.active) {
             // Delegate to sub-pilot for approaching the target ship
             this.subAutopilot.update(deltaTime, gameManager);
@@ -103,20 +118,6 @@ export class BoardShipAutopilot extends Autopilot {
             // Wait for takeoff to complete and old context to be destroyed
             return;
         } else if (this.ship.state === 'Flying') {
-            // Create our docking context if we don't own one yet
-            if (!this.ship.dockingContext) {
-                this.ship.createDockingContext(this.target, 'pending');
-                this._ownedDockingContext = this.ship.dockingContext;
-            }
-
-            // Ownership guard: abort if ship has a foreign docking context
-            if (this.ship.dockingContext && this.ship.dockingContext !== this._ownedDockingContext) {
-                this.error = 'Foreign docking context present; aborting boarding';
-                this.debugLog(() => console.log(`${this.constructor.name}: Foreign docking context present; aborting boarding`, this.ship.dockingContext, this._ownedDockingContext, this.ship.dockingContext));
-                this.stop();
-                return;
-            }
-
             // Check distance to target ship for boarding readiness
             this._scratchDistanceToTarget.set(this.ship.position).subtractInPlace(this.target.position);
             const distanceToTargetCenter = this._scratchDistanceToTarget.magnitude();

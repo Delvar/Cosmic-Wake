@@ -44,4 +44,20 @@ Work started.
 
 Full criteria block updated.
 
+### 2026-12-04T17:26:53Z note
+
+Starting landing context ownership work (extends boarding fix); will also touch asteroidBelt for 1-ship limit on asteroids
+
+### 2026-12-04T17:32:12Z note
+
+Implemented early docking context + ownership for LandOnPlanetAutopilot and LandOnAsteroidAutopilot (with claim on Asteroid); updated canLand/initiateLanding and added dockingContext to Asteroid. Lint clean.
+
+### 2026-12-04T23:04:06Z note
+
+Fixed context creation timing: added Flying precheck before subAutopilot delegation in both LandOn*Autopilot classes so pending context + ownership guard runs every tick (planet already edited by user; asteroid updated + duplicate removed).
+
+### 2026-12-05T16:12:30Z note
+
+Added Flying precheck to boardShipAutopilot so pending docking context is created every tick (mirrors planet/asteroid fix); removed duplicate block. Lint clean.
+
 ## Completion evidence

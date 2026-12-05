@@ -6,7 +6,7 @@ Read these only when they apply:
 
 - [docs/atlas/coding-conventions.md](docs/atlas/coding-conventions.md) before editing JavaScript.
 - [docs/atlas/performance-guidelines.md](docs/atlas/performance-guidelines.md) and [docs/atlas/hazards.md](docs/atlas/hazards.md) before touching a frame loop, draw path, or collision check.
-- [docs/atlas/testing.md](docs/atlas/testing.md) before checking behaviour. There is no game test suite. Use the browser and `npm run lint`.
+- [docs/atlas/testing.md](docs/atlas/testing.md) before running checks or verifying behaviour.
 - [docs/atlas/project-planning.md](docs/atlas/project-planning.md) before adding or updating a task.
 
 ## Rules
@@ -19,7 +19,6 @@ Read these only when they apply:
 - Update the atlas page when behaviour, structure, or the way to test it changes.
 - Before editing, list the files, the check you will run, and the risk.
 - Use UK English in names, comments, and documentation.
-- Exclude all .md files from lint runs (npm run lint targets only source).
 - On Windows (pwsh default shell), use ; or separate bash calls instead of && (pwsh does not support && as statement separator).
 
 ## Tasks

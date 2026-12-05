@@ -27,9 +27,9 @@ For the file to open, use the table in [00-start-here.md](00-start-here.md). The
 - Entry point: `index.html` loads `src/core/game.js` as an ES module.
 - Main source folders: `src/` containing `autopilot/`, `camera/`, `core/`, `job/`, `pilot/`, `ship/`, `starSystem/`, `ui/`, and `weapon/`.
 
-## Important commands
+## Development checks
 
-- `npm run lint`
+See [testing.md](testing.md) for lint commands, editor diagnostics, and browser verification.
 
 ## Notes
 

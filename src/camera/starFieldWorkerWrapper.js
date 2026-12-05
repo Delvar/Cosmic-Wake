@@ -128,7 +128,7 @@ class StarFieldWorkerWrapper {
         /** @type {OffscreenCanvasRenderingContext2D|null} */
         const context = /** @type {OffscreenCanvasRenderingContext2D|null} */ canvas.getContext('2d', { alpha: false });
         if (context === null) throw new Error('Failed to acquire OffscreenCanvasRenderingContext2D from canvas');
-        /** @type {CanvasRenderingContext2D} The 2D rendering context for the main canvas. */
+        /** @type {OffscreenCanvasRenderingContext2D} The 2D rendering context for the worker canvas. */
         this.ctxMap[name] = context;
     }
 

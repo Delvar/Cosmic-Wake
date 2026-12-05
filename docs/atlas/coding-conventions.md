@@ -4,7 +4,15 @@ This document defines project-specific coding conventions for this JavaScript ap
 
 Agents must follow these conventions when creating or modifying code.
 
-If existing code conflicts with this document, prefer this document unless the task explicitly says to preserve the existing local pattern. If unsure, ask or flag the conflict in the change summary.
+If this document and the code disagree, follow the code and flag the stale guidance. Apply these conventions to new work without broad unrelated rewrites.
+
+## Automated checks and manual review
+
+[`eslint.config.mjs`](../../eslint.config.mjs) defines the executable lint policy: recommended JavaScript checks, semicolons, restrictions on `var` and dynamic function construction, unused expressions and variables, and JSDoc checks. Commands and diagnostic interpretation live in [testing.md](testing.md).
+
+Keep required but unused interface parameters prefixed with `_`, with matching JSDoc names. The current lint policy also permits `_`-prefixed unused variables and ignores unused catch bindings; these exceptions do not replace removing unnecessary code.
+
+File headers, import paths, naming, UK English, state machines, object sealing, and canvas state management require manual review. ESLint does not enforce every convention below or validate game behaviour.
 
 ---
 

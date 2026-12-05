@@ -61,6 +61,13 @@ export class BoardShipAutopilot extends Autopilot {
             return;
         }
 
+        // Abort early if target already has an active docking context by another ship
+        if (this.target.dockingContext && this.target.dockingContext.status === 'active' && this.target.dockingContext.requester !== this.ship) {
+            this.error = 'Dock already claimed by another ship';
+            this.active = false;
+            return;
+        }
+
         // Initialize sub-autopilot to approach the target ship
         // Docking context will be created in update() when ship is Flying (after takeoff)
         this.subAutopilot = new FlyToTargetAutopilot(this.ship, this.target, this.target.radius, Ship.LANDING_SPEED);
@@ -187,7 +194,11 @@ export class BoardShipAutopilot extends Autopilot {
             } else {
                 this.debugLog(() => console.log(`${this.constructor.name}: stop, clearing dockingContext ship.state:`, this.ship.state, this.ship, this.ship.dockingContext));
                 this.ship.dockingContext.clearFromShips();
-                this.ship.dockingContext = null;
+                if (this.ship.state == "Flying" || this.ship.state == "Disabled") {
+                    this.ship.dockingContext = null;
+                } else {
+                    throw new TypeError(`dockingContext is removed from on ship in state: ${this.ship.state}`);
+                }
             }
             this._ownedDockingContext = null;
         }

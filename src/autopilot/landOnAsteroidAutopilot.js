@@ -57,6 +57,13 @@ export class LandOnAsteroidAutopilot extends Autopilot {
             return;
         }
 
+        // Abort early if target already has an active docking context by another ship
+        if (this.target.dockingContext && this.target.dockingContext.status === 'active' && this.target.dockingContext.requester !== this.ship) {
+            this.error = 'Dock already claimed by another ship';
+            this.active = false;
+            return;
+        }
+
         this.subAutopilot = new FlyToTargetAutopilot(this.ship, this.target, this.target.radius, Ship.LANDING_SPEED);
         this.subAutopilot.start();
     }
@@ -160,7 +167,9 @@ export class LandOnAsteroidAutopilot extends Autopilot {
         if (this.ship.dockingContext && this.ship.dockingContext === this._ownedDockingContext) {
             if (!this.completed) {
                 this.ship.dockingContext.clearFromShips();
-                this.ship.dockingContext = null;
+                if (this.ship.state == "Flying" || this.ship.state == "Disabled") {
+                    this.ship.dockingContext = null;
+                }
             }
             this._ownedDockingContext = null;
         }

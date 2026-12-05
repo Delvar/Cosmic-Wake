@@ -212,12 +212,10 @@ export class PlayerPilot extends Pilot {
             const nextPlanet = this.ship.starSystem.cycleClosestPlanet(this.ship, currentPlanet);
             if (nextPlanet) {
                 this.ship.setTarget(nextPlanet);
-                this.autopilot = new LandOnPlanetAutopilot(this.ship, nextPlanet);
-                this.autopilot.start();
+                this.setAutopilot(new LandOnPlanetAutopilot(this.ship, nextPlanet));
                 this.debugLog(() => console.log(`${this.constructor.name}: Cycled to planet ${nextPlanet.name}`));
             } else {
-                this.autopilot.stop();
-                this.autopilot = null;
+                this.setAutopilot(null);
                 this.debugLog(() => console.log(`${this.constructor.name}: No valid next planet`));
             }
             if (this.autopilot && this.ship.state === 'Landed') {
@@ -231,8 +229,10 @@ export class PlayerPilot extends Pilot {
 
         // Check for targeted planet
         if (this.ship.target instanceof Planet && isValidTarget(this.ship, this.ship.target)) {
-            this.autopilot = new LandOnPlanetAutopilot(this.ship, this.ship.target);
-            this.autopilot.start();
+            this.setAutopilot(new LandOnPlanetAutopilot(this.ship, this.ship.target));
+            if (!this.autopilot) {
+                throw new TypeError('unable to set autopilot');
+            }
             this.debugLog(() => console.log(`${this.constructor.name}: Autopiloting to targeted planet ${this.ship.target?.name}`));
             if (this.autopilot && this.ship.state === 'Landed') {
                 if (!this.ship.dockingContext) {
@@ -247,8 +247,10 @@ export class PlayerPilot extends Pilot {
         const closestPlanet = this.ship.starSystem.getClosestPlanet(this.ship);
         if (closestPlanet) {
             this.ship.setTarget(closestPlanet);
-            this.autopilot = new LandOnPlanetAutopilot(this.ship, closestPlanet);
-            this.autopilot.start();
+            this.setAutopilot(new LandOnPlanetAutopilot(this.ship, closestPlanet));
+            if (!this.autopilot) {
+                throw new TypeError('unable to set autopilot');
+            }
             this.debugLog(() => console.log(`${this.constructor.name}: Autopiloting to closest planet ${closestPlanet.name}`));
             if (this.autopilot && this.ship.state === 'Landed') {
                 if (!this.ship.dockingContext) {
@@ -290,12 +292,13 @@ export class PlayerPilot extends Pilot {
             const nextGate = this.ship.starSystem.cycleClosestJumpGate(this.ship, currentGate);
             if (nextGate) {
                 this.ship.setTarget(nextGate);
-                this.autopilot = new TraverseJumpGateAutopilot(this.ship, nextGate);
-                this.autopilot.start();
+                this.setAutopilot(new TraverseJumpGateAutopilot(this.ship, nextGate));
+                if (!this.autopilot) {
+                    throw new TypeError('unable to set autopilot');
+                }
                 this.debugLog(() => console.log(`${this.constructor.name}: Cycled to jump gate ${nextGate.name}`));
             } else {
-                this.autopilot.stop();
-                this.autopilot = null;
+                this.setAutopilot(null);
                 this.debugLog(() => console.log(`${this.constructor.name}: No valid next jump gate`));
             }
             if (this.autopilot && this.ship.state === 'Landed') {
@@ -309,8 +312,7 @@ export class PlayerPilot extends Pilot {
 
         // Check for targeted jump gate
         if (this.ship.target instanceof JumpGate && isValidTarget(this.ship, this.ship.target)) {
-            this.autopilot = new TraverseJumpGateAutopilot(this.ship, this.ship.target);
-            this.autopilot.start();
+            this.setAutopilot(new TraverseJumpGateAutopilot(this.ship, this.ship.target));
             this.debugLog(() => console.log(`${this.constructor.name}: Autopiloting to targeted jump gate ${this.ship.target?.name}`));
             if (this.autopilot && this.ship.state === 'Landed') {
                 if (!this.ship.dockingContext) {
@@ -325,8 +327,7 @@ export class PlayerPilot extends Pilot {
         const closestGate = this.ship.starSystem.getClosestJumpGate(this.ship);
         if (closestGate) {
             this.ship.setTarget(closestGate);
-            this.autopilot = new TraverseJumpGateAutopilot(this.ship, closestGate);
-            this.autopilot.start();
+            this.setAutopilot(new TraverseJumpGateAutopilot(this.ship, closestGate));
             this.debugLog(() => console.log(`${this.constructor.name}: Autopiloting to closest jump gate ${closestGate.name}`));
             if (this.autopilot && this.ship.state === 'Landed') {
                 if (!this.ship.dockingContext) {
@@ -374,14 +375,11 @@ export class PlayerPilot extends Pilot {
             const currentAsteroid = this.autopilot.target;
             const nextAsteroid = this.ship.starSystem.cycleClosestAsteroid(this.ship, currentAsteroid);
             if (nextAsteroid) {
-                this.autopilot.stop();
                 this.ship.setTarget(nextAsteroid);
-                this.autopilot = new LandOnAsteroidAutopilot(this.ship, nextAsteroid);
-                this.autopilot.start();
+                this.setAutopilot(new LandOnAsteroidAutopilot(this.ship, nextAsteroid));
                 this.debugLog(() => console.log(`${this.constructor.name}: Cycled to asteroid ${nextAsteroid.name}`));
             } else {
-                this.autopilot.stop();
-                this.autopilot = null;
+                this.setAutopilot(null);
                 this.debugLog(() => console.log(`${this.constructor.name}: No valid next asteroid`));
             }
             if (this.autopilot && this.ship.state === 'Landed') {
@@ -395,8 +393,7 @@ export class PlayerPilot extends Pilot {
 
         // Check for targeted asteroid
         if (this.ship.target instanceof Asteroid && isValidTarget(this.ship, this.ship.target)) {
-            this.autopilot = new LandOnAsteroidAutopilot(this.ship, this.ship.target);
-            this.autopilot.start();
+            this.setAutopilot(new LandOnAsteroidAutopilot(this.ship, this.ship.target));
             this.debugLog(() => console.log(`${this.constructor.name}: Autopiloting to targeted asteroid ${this.ship.target?.name}`));
             if (this.autopilot && this.ship.state === 'Landed') {
                 if (!this.ship.dockingContext) {
@@ -411,8 +408,7 @@ export class PlayerPilot extends Pilot {
         const closestAsteroid = this.ship.starSystem.getClosestAsteroid(this.ship);
         if (closestAsteroid) {
             this.ship.setTarget(closestAsteroid);
-            this.autopilot = new LandOnAsteroidAutopilot(this.ship, closestAsteroid);
-            this.autopilot.start();
+            this.setAutopilot(new LandOnAsteroidAutopilot(this.ship, closestAsteroid));
             this.debugLog(() => console.log(`${this.constructor.name}: Autopiloting to closest asteroid ${closestAsteroid.name}`));
             if (this.autopilot && this.ship.state === 'Landed') {
                 if (!this.ship.dockingContext) {
@@ -433,8 +429,7 @@ export class PlayerPilot extends Pilot {
      */
     handleCargoCollection(_deltaTime, _gameManager) {
         if (this.autopilot instanceof CargoCollectorAutopilot && this.autopilot.active) {
-            this.autopilot.stop();
-            this.autopilot = null;
+            this.setAutopilot(null);
             this.debugLog(() => console.log(`${this.constructor.name}: Stopped cargo collection`));
             return;
         }
@@ -450,8 +445,7 @@ export class PlayerPilot extends Pilot {
             return;
         }
 
-        this.autopilot = new CargoCollectorAutopilot(this.ship);
-        this.autopilot.start();
+        this.setAutopilot(new CargoCollectorAutopilot(this.ship));
         this.debugLog(() => console.log(`${this.constructor.name}: Started cargo collection`));
     }
 
@@ -472,14 +466,11 @@ export class PlayerPilot extends Pilot {
             const currentShip = this.autopilot.target;
             const nextShip = this.ship.starSystem.cycleClosestShip(this.ship, currentShip, null, PlayerPilot.isValidDisabledTarget);
             if (nextShip) {
-                this.autopilot.stop();
                 this.ship.setTarget(nextShip);
-                this.autopilot = new BoardShipAutopilot(this.ship, nextShip);
-                this.autopilot.start();
+                this.setAutopilot(new BoardShipAutopilot(this.ship, nextShip));
                 this.debugLog(() => console.log(`${this.constructor.name}: Cycled to ship ${nextShip.name}`));
             } else {
-                this.autopilot.stop();
-                this.autopilot = null;
+                this.setAutopilot(null);
                 this.debugLog(() => console.log(`${this.constructor.name}: No valid next ship`));
             }
             if (this.autopilot && this.ship.state === 'Landed') {
@@ -493,8 +484,7 @@ export class PlayerPilot extends Pilot {
 
         // Check for targeted ship
         if (this.ship.target instanceof Ship && PlayerPilot.isValidDisabledTarget(this.ship, this.ship.target)) {
-            this.autopilot = new BoardShipAutopilot(this.ship, this.ship.target);
-            this.autopilot.start();
+            this.setAutopilot(new BoardShipAutopilot(this.ship, this.ship.target));
             this.debugLog(() => console.log(`${this.constructor.name}: Autopiloting to targeted ship ${this.ship.target?.name}`));
             if (this.autopilot && this.ship.state === 'Landed') {
                 if (!this.ship.dockingContext) {
@@ -509,8 +499,7 @@ export class PlayerPilot extends Pilot {
         const closestShip = this.ship.starSystem.getClosestShip(this.ship, null, PlayerPilot.isValidDisabledTarget);
         if (closestShip) {
             this.ship.setTarget(closestShip);
-            this.autopilot = new BoardShipAutopilot(this.ship, closestShip);
-            this.autopilot.start();
+            this.setAutopilot(new BoardShipAutopilot(this.ship, closestShip));
             this.debugLog(() => console.log(`${this.constructor.name}: Autopiloting to closest disabled ship ${closestShip.name}`));
             if (this.autopilot && this.ship.state === 'Landed') {
                 if (!this.ship.dockingContext) {
@@ -537,8 +526,7 @@ export class PlayerPilot extends Pilot {
         // Disable autopilot and handle takeoff if manual controls are used
         if (pressed('ArrowLeft') || pressed('ArrowRight') || pressed('ArrowUp') || pressed('ArrowDown')) {
             if (this.autopilot?.active) {
-                this.autopilot.stop();
-                this.autopilot = null;
+                this.setAutopilot(null);
             }
             if (this.ship.state === 'Landed') {
                 if (!this.ship.dockingContext) {
@@ -619,7 +607,7 @@ export class PlayerPilot extends Pilot {
                 if (this.autopilot.error) {
                     console.warn(`Autopilot failed: ${this.autopilot.error}`);
                 }
-                this.autopilot = null;
+                this.setAutopilot(null);
             }
             return;
         }
@@ -641,13 +629,11 @@ export class PlayerPilot extends Pilot {
 
             // // Escort a targeted ship ('f' key)
             if (pressed('f') && this.ship.target instanceof Ship) {
-                this.autopilot = new EscortAutopilot(this.ship, this.ship.target, this.ship.target.radius * 1.5, 500.0);
-                this.autopilot.start();
+                this.setAutopilot(new EscortAutopilot(this.ship, this.ship.target, this.ship.target.radius * 1.5, 500.0));
             }
 
             if (pressed('a') && this.ship.target instanceof Ship) {
-                this.autopilot = new AttackAutopilot(this.ship, this.ship.target, this.ship.target.state !== 'Disabled');
-                this.autopilot.start();
+                this.setAutopilot(new AttackAutopilot(this.ship, this.ship.target, this.ship.target.state !== 'Disabled'));
             }
 
         }

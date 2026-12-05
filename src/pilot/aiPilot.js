@@ -357,23 +357,6 @@ export class AiPilot extends Pilot {
     }
 
     /**
-     * Sets a new autopilot, stopping and cleaning up the current one.
-     * @param {Autopilot<any>|null} newAutopilot - The new autopilot to set, or null to clear.
-     * @returns {void}
-     */
-    setAutopilot(newAutopilot = null) {
-        this.debugLog(() => console.log(`${this.constructor.name}: setAutopilot ${this.ship.name}: ${this.autopilot?.constructor?.name} >> ${newAutopilot?.constructor?.name}`));
-        if (this.autopilot) {
-            this.autopilot.stop();
-            this.autopilot = null;
-        }
-        this.autopilot = newAutopilot;
-        if (this.autopilot) {
-            this.autopilot.start();
-        }
-    }
-
-    /**
      * Checks if the ship is safe from any hostile ships.
      * @returns {boolean} True if safe.
      */

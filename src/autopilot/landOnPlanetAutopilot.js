@@ -140,7 +140,9 @@ export class LandOnPlanetAutopilot extends Autopilot {
         if (this.ship.dockingContext && this.ship.dockingContext === this._ownedDockingContext) {
             if (!this.completed) {
                 this.ship.dockingContext.clearFromShips();
-                this.ship.dockingContext = null;
+                if (this.ship.state == "Flying" || this.ship.state == "Disabled") {
+                    this.ship.dockingContext = null;
+                }
             }
             this._ownedDockingContext = null;
         }

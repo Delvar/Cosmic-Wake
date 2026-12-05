@@ -286,7 +286,14 @@ export class Ship extends GameObject {
     destroyDockingContext() {
         if (this.dockingContext) {
             this.dockingContext.dispose();
-            this.dockingContext = null;
+            if (this.state == "Landed") {
+                throw new TypeError('dockingContext is removed from on Landed ship');
+            }
+            if (this.state == "Flying" || this.state == "Disabled") {
+                this.dockingContext = null;
+            } else {
+                throw new TypeError(`dockingContext is removed from on ship in state: ${this.state}`);
+            }
         }
     }
 
@@ -1182,6 +1189,11 @@ export class Ship extends GameObject {
             this.isBraking = false;
             this.shield.deactivate();
             this.target = null;
+            if (this.state == "Flying" || this.state == "Disabled") {
+                this.dockingContext = null;
+            } else {
+                throw new TypeError(`dockingContext is removed from on ship in state: ${this.state}`);
+            }
             this.protectionTime = 5.0;
 
             this._getRandomPointInBoundingBox(this._scratchExplosionPos);

@@ -11,7 +11,7 @@ Read these only when they apply:
 
 ## Rules
 
-- Keep the change small. Reuse the existing class or pattern. Do not add a parallel one.
+- Fix the underlying cause of a problem. When an exception or incorrect result occurs, trace how the application reached that state and correct the source of the invalid state or data. Do not add guards, early returns, or other checks solely to suppress the symptom unless that behaviour is an intentional part of the design. Keep the fix focused and as simple as the root cause allows; reuse existing classes and patterns, and avoid parallel implementations or unrelated changes.
 - Do not add a dependency unless the current code cannot do the job, and say why.
 - Do not remove, skip, or weaken a failing test.
 - Do not edit files with shell or external scripts unless the user asks. Use the editor.

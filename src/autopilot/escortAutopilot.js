@@ -375,7 +375,7 @@ export class EscortAutopilot extends Autopilot {
         }
 
         // Abort landing if the escorted ship takes off or is flying
-        if (this.target.state === 'TakingOff' || this.target.state === 'Flying') {
+        if (this.ship.state === 'Flying' && (this.target.state === 'TakingOff' || this.target.state === 'Flying')) {
             this.subAutopilot.stop();
             this.subAutopilot = new FollowAutopilot(this.ship, this.target, this.minFollowDistance, this.maxFollowDistance);
             this.subAutopilot.start();
@@ -415,7 +415,7 @@ export class EscortAutopilot extends Autopilot {
         }
 
         // Abort landing if the escorted ship takes off or is flying
-        if (this.target.state === 'TakingOff' || this.target.state === 'Flying') {
+        if (this.ship.state === 'Flying' && (this.target.state === 'TakingOff' || this.target.state === 'Flying')) {
             this.subAutopilot.stop();
             this.subAutopilot = new FollowAutopilot(this.ship, this.target, this.minFollowDistance, this.maxFollowDistance);
             this.subAutopilot.start();

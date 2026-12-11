@@ -6,7 +6,9 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "lint": "eslint",
-    "lint:fix": "eslint --fix"
+    "lint:fix": "eslint --fix",
+    "typecheck": "tsc --project jsconfig.json --noEmit",
+    "check": "npm run lint && npm run typecheck"
   },
   "devDependencies": {
     "@eslint/js": "^9.21.0",
@@ -14,6 +16,7 @@
     "@typescript-eslint/eslint-plugin": "^8.59.3",
     "eslint": "^9.21.0",
     "eslint-plugin-jsdoc": "^50.7.1",
-    "globals": "^16.0.0"
+    "globals": "^16.0.0",
+    "typescript": "6.0.3"
   }
 }

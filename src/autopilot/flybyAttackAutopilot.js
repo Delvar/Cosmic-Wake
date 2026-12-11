@@ -184,6 +184,7 @@ export class FlybyAttackAutopilot extends Autopilot {
             .multiplyInPlace(this.passSpeed);
 
         this.ship.applyThrust(true);
+        this.ship.applyBrakes(false);
         this.ship.setTargetAngle(angleToLead + this.ship.angle);
         // Handle firing
         this.handleFiring(distance, angleToLead);
@@ -215,6 +216,7 @@ export class FlybyAttackAutopilot extends Autopilot {
 
         // Always be thrusting
         this.ship.applyThrust(true);
+        this.ship.applyBrakes(false);
         // Aim away from the target
         this.ship.setTargetAngle(this._scratchDirectionToTarget.getAngle() + Math.PI);
 
@@ -268,6 +270,7 @@ export class FlybyAttackAutopilot extends Autopilot {
         const requestedAngle = (1.0 - remapClamp(this.turningTime, 0.0, 3.0, 0.0, 1.0)) * Math.PI + leadAngle;
         this.ship.setTargetAngle(requestedAngle);
         this.ship.applyThrust(true);
+        this.ship.applyBrakes(false);
         this._scratchDesiredVelocity.setFromPolar(this.ship.maxVelocity, requestedAngle);
         this._scratchVelocityError.set(this._scratchDesiredVelocity).subtractInPlace(this.ship.velocity);
 

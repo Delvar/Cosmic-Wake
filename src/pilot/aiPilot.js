@@ -6,6 +6,7 @@ import { Vector2D } from '/src/core/vector2d.js';
 import { Autopilot } from '/src/autopilot/autopilot.js';
 import { FleeAutopilot } from '/src/autopilot/fleeAutopilot.js';
 import { LandOnPlanetDespawnAutopilot } from '/src/autopilot/landOnPlanetDespawnAutopilot.js';
+import { DockWithShipAutopilot } from '/src/autopilot/dockWithShipAutopilot.js';
 import { AvoidAutopilot } from '/src/autopilot/avoidAutopilot.js';
 import { AttackAutopilot } from '/src/autopilot/attackAutopilot.js';
 import { CargoCollectorAutopilot } from '/src/autopilot/cargoCollectorAutopilot.js';
@@ -39,7 +40,8 @@ export class AiPilot extends Pilot {
             'Avoid': this.updateAvoid.bind(this),
             'Attack': this.updateAttack.bind(this),
             'Collecting': this.updateCollecting.bind(this),
-            'Despawning': this.updateDespawning.bind(this)
+            'Despawning': this.updateDespawning.bind(this),
+            'Docking': this.updateDocking.bind(this)
         };
         /** @type {number} Time (seconds) the ship has been safe from threats. */
         this.safeTime = 0.0;
@@ -357,7 +359,63 @@ export class AiPilot extends Pilot {
     }
 
     /**
-     * Checks if the ship is safe from any hostile ships.
+     * Handles the 'Docking' state, keeping the ship docked with another ship until the
+     * shared DockingContext is cleared (undock). While in this state the job is paused so
+     * it cannot clobber the docking autopilot.
+     * @param {number} deltaTime - Time elapsed since last update (seconds).
+     * @param {GameManager} gameManager - The game manager instance for context.
+     * @returns {void}
+     */
+    updateDocking(deltaTime, gameManager) {
+        // Undocked: docking context cleared, return to normal job behaviour
+        if (!this.ship.dockingContext) {
+            this.changeState('Job');
+            return;
+        }
+        // Docked: hold until the context is cleared by an undock
+        if (this.ship.state === 'Landed') {
+            return;
+        }
+        // Run the docking autopilot while approaching the other ship
+        if (this.autopilot && !this.autopilot.isComplete()) {
+            this.autopilot.update(deltaTime, gameManager);
+            return;
+        }
+        // Autopilot finished or failed before docking: return to job
+        if (this.autopilot) {
+            if (this.autopilot.error) {
+                this.debugLog(() => console.log(`${this.constructor.name}: docking autopilot error: ${this.autopilot.error}`));
+            }
+            this.setAutopilot(null);
+        }
+        this.changeState('Job');
+    }
+
+    /**
+     * Accepts a docking request from another ship: enter Docking state and start
+     * the mutual-dock autopilot using the shared context.
+     * @param {Ship} requester - The ship requesting docking.
+     * @param {any} _context - The shared docking context.
+     * @returns {boolean} True if the request was accepted.
+     */
+    requestDocking(requester, _context) {
+        if (!this.ship || this.ship.state !== 'Flying') return false;
+        if (this.ship.getRelationship(requester) !== FactionRelationship.Allied) return false;
+        this.changeState('Docking', new DockWithShipAutopilot(this.ship, requester, _context));
+        return true;
+    }
+
+    /**
+     * Notified when a docking request/context is aborted.
+     * @returns {void}
+     */
+    abortDocking() {
+        if (this.state === 'Docking') {
+            this.setAutopilot(null);
+            this.changeState('Job');
+        }
+    }
+    /**
      * @returns {boolean} True if safe.
      */
     isSafe() {

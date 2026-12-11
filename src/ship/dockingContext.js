@@ -36,7 +36,7 @@ export class DockingContext {
         /** @type {Ship|null} The target ship (for ship-to-ship docking). */
         //this.target = target;
 
-        /** @type {'pending'|'active'} */
+        /** @type {'pending'|'active'|'aborted'} */
         this.status = status;
 
         /** @type {boolean} Whether the ship is allowed to take off. */
@@ -52,7 +52,7 @@ export class DockingContext {
         this.hasMiningAction = this.target instanceof Asteroid;
 
         /** @type {boolean} Whether capture action is available (only when boarding disabled ships). */
-        this.hasCaptureAction = this.target instanceof Ship;
+        this.hasCaptureAction = this.target instanceof Ship && this.target.state === 'Disabled';
 
         /** @type {boolean} Whether transfer command action is available post-capture. */
         this.hasTransferCommandAction = false;
@@ -87,6 +87,10 @@ export class DockingContext {
         this.debugLog(() => console.log(`${this.constructor.name}: takeOff`));
 
         this.requester.initiateTakeoff();
+        // Mutual ship-to-ship undock: the target ship also takes off when docked with another ship
+        if (this.target instanceof Ship && this.target.state === 'Landed') {
+            this.target.initiateTakeoff();
+        }
         return true;
     }
 
@@ -234,27 +238,50 @@ export class DockingContext {
     }
 
     /**
-     * Clears this docking context from both the requester and target ships.
-     * Used when aborting a docking attempt.
+     * Aborts this docking context, chaining to the requester and target ships'
+     * abortDocking methods so pilots/screens can be notified.
      * @returns {void}
      */
+    abort() {
+        if (this.requester && typeof this.requester.abortDocking === 'function') {
+            this.requester.abortDocking();
+        }
+        if (this.target instanceof Ship && this.target !== this.requester && typeof this.target.abortDocking === 'function') {
+            this.target.abortDocking();
+        }
+    }
     clearFromShips() {
         // Only clear if this is a ship-to-ship docking context (target is a Ship)
         if (!(this.target instanceof Ship)) return;
 
-        if (this.requester && this.requester.dockingContext === this) {
-            if (this.requester.state !== "Flying" && this.target.state !== "Disabled") {
-                console.log(`${this.constructor.name}: cleared from ship clearing requester name: ${this.requester.getName()}, state: ${this.requester.state}`, this.requester, this);
-                throw new TypeError(`${this.constructor.name}: cleared from ship clearing requester name: ${this.requester.getName()}, state: ${this.requester.state}`);
-            }
-            this.requester.dockingContext = null;
+        //Clear any pending contexts
+        if (this.requester && this.requester.pendingDockingContext === this) {
+            this.requester.pendingDockingContext = null;
         }
-        if (this.target && this.target.dockingContext === this) {
-            if (this.target.state !== "Flying" && this.target.state !== "Disabled") {
-                console.log(`${this.constructor.name}: cleared from ship clearing target name: ${this.target.getName()}, state: ${this.target.state}`, this.target, this);
-                throw new TypeError(`${this.constructor.name}: cleared from ship clearing target name: ${this.target.getName()}, state: ${this.target.state}`);
+
+        if (this.requester && this.requester.dockingContext === this) {
+            if (this.requester.state === 'Flying' || this.requester.state === 'Disabled') {
+                this.requester.dockingContext = null;
+                // Promote any pending ship-to-ship docking request
+                if (this.requester.pendingDockingContext) {
+                    this.requester.dockingContext = this.requester.pendingDockingContext;
+                    this.requester.pendingDockingContext = null;
+                }
             }
-            this.target.dockingContext = null;
+        }
+
+        if (this.target && this.target.pendingDockingContext === this) {
+            this.target.pendingDockingContext = null;
+        }
+
+        if (this.target && this.target.dockingContext === this) {
+            if (this.target.state === 'Flying' || this.target.state === 'Disabled') {
+                this.target.dockingContext = null;
+                if (this.target.pendingDockingContext) {
+                    this.target.dockingContext = this.target.pendingDockingContext;
+                    this.target.pendingDockingContext = null;
+                }
+            }
         }
     }
 

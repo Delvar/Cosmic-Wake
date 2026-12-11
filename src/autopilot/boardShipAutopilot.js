@@ -88,6 +88,7 @@ export class BoardShipAutopilot extends Autopilot {
             this.stop();
             return;
         }
+
         // Allow continuing if target has our shared docking context
         if (this.target.dockingContext && this.target.dockingContext.status === 'active' && this.target.dockingContext.requester !== this.ship) {
             this.error = 'Dock already claimed by another ship';
@@ -154,6 +155,7 @@ export class BoardShipAutopilot extends Autopilot {
                     const angleToDesired = normaliseAngle(desiredAngle - this.ship.angle);
                     this.ship.setTargetAngle(this.ship.angle + angleToDesired);
                     this.ship.applyThrust(Math.abs(angleToDesired) < Math.PI / 12.0);
+                    this.ship.applyBrakes(false);
                 }
             } else {
                 // Overshot the target ship; restart sub-pilot to re-approach

@@ -23,8 +23,8 @@ export class LandOnAsteroidAutopilot extends Autopilot {
      */
     constructor(ship, asteroid) {
         super(ship, asteroid);
-        /** @type {Vector2D} Pre-allocated vector for distance calculations. */
-        this._scratchDistanceToTarget = new Vector2D(0.0, 0.0);
+        /** @type {Vector2D} Pre-allocated scratch vector for the relative position (delta) between ship and target. */
+        this._scratchDeltaPosition = new Vector2D(0.0, 0.0);
         /** @type {DockingContext|null} The docking context this autopilot owns. */
         this._ownedDockingContext = null;
 
@@ -111,8 +111,8 @@ export class LandOnAsteroidAutopilot extends Autopilot {
                 this.stop();
                 return;
             }
-            this._scratchDistanceToTarget.set(this.ship.position).subtractInPlace(this.target.position);
-            const distanceToAsteroidCenter = this._scratchDistanceToTarget.magnitude();
+            this._scratchDeltaPosition.set(this.ship.position).subtractInPlace(this.target.position);
+            const distanceToAsteroidCenter = this._scratchDeltaPosition.magnitude();
 
             if (distanceToAsteroidCenter <= this.target.radius) {
                 if (this.ship.canLand(this.target)) {
@@ -135,6 +135,7 @@ export class LandOnAsteroidAutopilot extends Autopilot {
                     const velocityErrorMagnitude = this._scratchVelocityError.magnitude();
                     if (velocityErrorMagnitude > 1.0) {
                         this.ship.applyThrust(Math.abs(angleToDesired) < Math.PI / 12.0);
+                        this.ship.applyBrakes(false);
                     }
                 }
             } else {

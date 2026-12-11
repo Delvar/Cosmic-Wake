@@ -267,6 +267,7 @@ export class Autopilot {
 
         if (shouldThrust && Math.abs(angleToDesired) < this.thrustAngleLimit) {
             ship.applyThrust(true);
+            ship.applyBrakes(false);
         } else {
             ship.applyThrust(false);
         }

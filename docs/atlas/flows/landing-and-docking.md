@@ -2,23 +2,27 @@
 
 ## Player goal
 
-Land on a planet or asteroid, board a disabled ship, or dock to transfer and repair.
+Land on a planet or asteroid, board a disabled ship, dock to transfer and repair, or dock with a flying ship.
 
 ## Path
 
 1. The interaction key is handled by `src/pilot/playerPilot.js`.
-2. If the ship is not already on a valid object, the matching autopilot runs: `landOnPlanetAutopilot.js`, `landOnAsteroidAutopilot.js`, or `boardShipAutopilot.js`.
+2. If the ship is not already on a valid object, the matching autopilot runs: `landOnPlanetAutopilot.js`, `landOnAsteroidAutopilot.js`, `boardShipAutopilot.js`, or `dockWithShipAutopilot.js` (mutual dock with a flying ship).
 3. Contact and landed state are on `src/ship/ship.js`.
 4. Shared docking actions are on `src/ship/dockingContext.js`: takeoff, repair, mining, capture.
 5. The landed window is `src/ui/uiDomWindowDocking.js`.
 
 ## State
 
-`Ship` moves through `Flying`, `Landing`, `Landed`, and `TakingOff`. Boarding a disabled ship also uses `DockingContext`. Two ships must not both own the same dock.
+`Ship` moves through `Flying`, `Landing`, `Landed`, and `TakingOff`. Boarding a disabled ship also uses `DockingContext`. Two ships must not both own the same dock. AI ships use a `Docking` pilot state (outside the job machine) so jobs cannot clobber a mutual-dock autopilot.
 
 ## Check
 
-Land with `L` or `M`, board with `B`, and confirm the docking window opens only when landed or docked.
+Land with `L` or `M`, board/dock with `B`, and confirm the docking window opens only when landed or docked.
+
+## Mutual ship-to-ship dock
+
+A player flying ship targeting a flying ship that is escorting them can press `B` to initiate a mutual dock. `src/pilot/playerPilot.js` creates one `DockingContext` owned by the requester (the player) and shares it with the target ship; the target accepts and enters the `Docking` pilot state. Both ships get a `DockWithShipAutopilot` (`src/autopilot/dockWithShipAutopilot.js`) and approach each other at `Ship.LANDING_SPEED`. The requester animates into `Landing` then `Landed`; the target snaps directly to `Landed` and follows the requester. The shared context has `requester` set to the initiator and `target` set to the other ship, so only the requester owns/disposes the context. Once docked the docking UI shows a single Undock/take off button; clicking it calls `takeOff()` which also initiates takeoff on the target ship, returning both to `Flying`.
 
 ## Ownership and Cleanup
 

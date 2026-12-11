@@ -6,6 +6,7 @@ Open the row that matches the change. Read that module page, then the files. Do 
 
 | Change | Open |
 | --- | --- |
+| Static checks and check configuration | [testing.md](testing.md), `package.json`, `eslint.config.mjs`, `jsconfig.json` |
 | Frame loop, input wiring, startup | [modules/core.md](modules/core.md), `src/core/game.js` |
 | Systems, planets, gates, world setup | [modules/core.md](modules/core.md), `src/core/galaxy.js`, [modules/starSystem.md](modules/starSystem.md) |
 | Ship physics, cargo hold, landing state | [modules/ship.md](modules/ship.md), `src/ship/ship.js` |

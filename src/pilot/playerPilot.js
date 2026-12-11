@@ -11,8 +11,10 @@ import { FactionRelationship } from '/src/core/faction.js';
 import { EscortAutopilot } from '/src/autopilot/escortAutopilot.js';
 import { TraverseJumpGateAutopilot } from '/src/autopilot/traverseJumpGateAutopilot.js';
 import { BoardShipAutopilot } from '/src/autopilot/boardShipAutopilot.js';
+import { DockWithShipAutopilot } from '/src/autopilot/dockWithShipAutopilot.js';
 import { CargoCollectorAutopilot } from '/src/autopilot/cargoCollectorAutopilot.js';
 import { Pilot } from '/src/pilot/pilot.js';
+
 
 /**
  * A pilot controlled by a human player via browser input.
@@ -76,6 +78,29 @@ export class PlayerPilot extends Pilot {
      */
     static isValidDisabledTarget(source, target) {
         return target.state === 'Disabled' && isValidTarget(source, target);
+    }
+
+    /**
+     * Validates if a ship is a valid mutual-dock target: a flying ship in the same system
+     * that is escorting the source (escorts always accept a dock request in this MVP).
+     * @static
+     * @param {Ship} source - The source ship (usually the player).
+     * @param {Ship} target - The target ship to dock with.
+     * @returns {boolean} True if the target is a valid mutual-dock target, false otherwise.
+     */
+    static isValidDockTarget(source, target) {
+        return (target.state === 'Flying') && isValidTarget(source, target) && source.getRelationship(target) === FactionRelationship.Allied;
+    }
+
+    /**
+     * Accepts an inbound docking request from another ship.
+     * @param {Ship} _requester - The ship requesting docking.
+     * @param {any} _context - The shared docking context.
+     * @returns {boolean} True if the request was accepted.
+     */
+    requestDocking(_requester, _context) {
+        // Player ships do not auto-accept inbound docking in MVP
+        return false;
     }
 
     /**
@@ -478,6 +503,18 @@ export class PlayerPilot extends Pilot {
                     throw new TypeError('dockingContext is missing on Landed ship');
                 }
                 this.ship.dockingContext.takeOff();
+            }
+            return;
+        }
+
+        // Check for targeted flying ship to dock with (mutual dock with a player escort)
+        if (this.ship.target instanceof Ship && PlayerPilot.isValidDockTarget(this.ship, this.ship.target)) {
+            const accepted = this.ship.requestDocking(this.ship.target);
+            if (accepted && this.ship.pendingDockingContext) {
+                this.setAutopilot(new DockWithShipAutopilot(this.ship, this.ship.target, this.ship.pendingDockingContext));
+                this.debugLog(() => console.log(`${this.constructor.name}: Mutual docking with targeted ship ${this.ship.target?.name}`));
+            } else {
+                this.debugLog(() => console.log(`${this.constructor.name}: Docking request rejected by ${this.ship.target?.name}`));
             }
             return;
         }

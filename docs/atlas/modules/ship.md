@@ -32,6 +32,7 @@ It is the core game object for vessels and coordinates:
   - Ship methods expose `applyThrust()`, `applyBrakes()`, `setTargetAngle()`, and velocity smoothing.
 - Docking and landed behaviour is centralized in `DockingContext`.
   - `DockingContext` exposes valid actions like `takeOff()`, `repairHull()`, `startMining()`, and `capture()`.
+  - Ship-to-ship docking uses one shared `DockingContext` owned by the requester (`requester`) with `target` set to the other ship; the target accepts and references the same context without owning it.
 - Shields are modelled separately in `Shield`.
   - The ship owns one shield instance and forwards shield updates and damage handling.
 - Cargo is stored as a map by commodity type.
@@ -74,7 +75,8 @@ When editing the ship module:
 3. Use `DockingContext` for landed interactions, not ad hoc landed checks.
 4. Preserve the scratch-vector pattern for hot code in the update loop.
 5. Update the corresponding pilot or autopilot docs if the ship state machine or target model changes.
-6. If adding new ship properties, prefer derived accessors like `cargoUsed` rather than extra stored totals.
+6. For ship-to-ship docking, `updateLanded` makes only the non-requester follow the requester (anchor) so both ships do not copy each other's position every frame.
+7. If adding new ship properties, prefer derived accessors like `cargoUsed` rather than extra stored totals.
 
 ## Open questions
 

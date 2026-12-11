@@ -103,6 +103,7 @@ export class TraverseJumpGateAutopilot extends Autopilot {
                     const angleToDesired = normaliseAngle(desiredAngle - this.ship.angle);
                     this.ship.setTargetAngle(this.ship.angle + angleToDesired);
                     this.ship.applyThrust(Math.abs(angleToDesired) < Math.PI / 12.0);
+                    this.ship.applyBrakes(false);
                 }
             } else {
                 // Not aligned with gate; restart sub-pilot

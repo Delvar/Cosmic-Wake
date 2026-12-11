@@ -493,7 +493,8 @@ export class GameManager {
         this._scratchAwayB = new Vector2D(0.0, 0.0);
 
         // Initialize escort ship with AI pilot and matching colors
-        const escort01 = new Interceptor(spawnPlanet.position.x - spawnPlanet.radius * 1.0, spawnPlanet.position.y, this.galaxy[0], this.playerShip.faction);
+        //const escort01 = new Interceptor(spawnPlanet.position.x - spawnPlanet.radius * 1.0, spawnPlanet.position.y, this.galaxy[0], this.playerShip.faction);
+        const escort01 = new Freighter(spawnPlanet.position.x - spawnPlanet.radius * 1.0, spawnPlanet.position.y, this.galaxy[0], this.playerShip.faction);
         const pilot01 = new OfficerAiPilot(escort01);
         pilot01.setJob(new EscortJob(escort01, pilot01, this.playerShip));
         escort01.setPilot(pilot01);

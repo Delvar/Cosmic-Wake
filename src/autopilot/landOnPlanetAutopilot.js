@@ -115,6 +115,7 @@ export class LandOnPlanetAutopilot extends Autopilot {
                     const angleToDesired = normaliseAngle(desiredAngle - this.ship.angle);
                     this.ship.setTargetAngle(this.ship.angle + angleToDesired);
                     this.ship.applyThrust(Math.abs(angleToDesired) < Math.PI / 12.0);
+                    this.ship.applyBrakes(false);
                 }
             } else {
                 this.subAutopilot = new FlyToTargetAutopilot(this.ship, this.target, this.target.radius, Ship.LANDING_SPEED);

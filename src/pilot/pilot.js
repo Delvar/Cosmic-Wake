@@ -76,4 +76,18 @@ export class Pilot {
             this.autopilot.start();
         }
     }
+
+    /**
+     * Called when another ship requests to dock with this ship. Default: no-op.
+     * @param {Ship} _requester - The ship requesting docking.
+     * @param {any} _context - The shared docking context.
+     * @returns {boolean} True if the request was accepted.
+     */
+    requestDocking(_requester, _context) { return false; }
+
+    /**
+     * Called when a docking request/context is aborted. Default: no-op.
+     * @returns {void}
+     */
+    abortDocking() { }
 }

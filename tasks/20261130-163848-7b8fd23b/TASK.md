@@ -43,4 +43,8 @@ Added `requester` and `target` to DockingContext. Updated canBoard to allow own 
 
 Full criteria block updated.
 
+### 2026-12-14T09:32:21Z note
+
+Plan 1796128697883 archived. Key implemented decisions: single DockingContext (status pending/active, requester/target refs); symmetric shared context for escorts (requester owns/disposes); requestDock on B for allied flying targets; transferCommand post-capture; clearFromShips ownership guards; abort on foreign active context. Extended to non-disabled escort docking (mutual approach, DockWithShipAutopilot per ship). See mutual-dock.md and landing-and-docking.md for current behaviour. Risks noted in plan (pilot swap scope, context lifetime) addressed in code.
+
 ## Completion evidence

@@ -384,7 +384,7 @@ export class AiPilot extends Pilot {
         // Autopilot finished or failed before docking: return to job
         if (this.autopilot) {
             if (this.autopilot.error) {
-                this.debugLog(() => console.log(`${this.constructor.name}: docking autopilot error: ${this.autopilot.error}`));
+                this.debugLog(() => console.log(`${this.constructor.name}: docking autopilot error: ${this.autopilot?.error}`));
             }
             this.setAutopilot(null);
         }

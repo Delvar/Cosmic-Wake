@@ -18,6 +18,7 @@ It manages the high-level state machine that decides when to run jobs, switch au
 - `Pilot` is the base class for all pilots.
   - It exposes `ship`, `autopilot`, `update()`, and `getStatus()`.
   - It does not implement `update()` directly; subclasses must override it.
+  - Autopilot changes go through `setAutopilot()`: it stops the current autopilot, sets it to `null`, installs the new autopilot and starts it. Never assign `this.autopilot` directly or null it manually.
 - `PlayerPilot` lives alongside `AiPilot` in the same file and handles input-driven targeting and landing.
 - `AiPilot` uses a state machine with these core states:
   - `Disabled`
@@ -35,6 +36,7 @@ It manages the high-level state machine that decides when to run jobs, switch au
 - `AiPilot` manages the autopilot lifecycle:
   - `setAutopilot(newAutopilot)` stops the current autopilot and starts the new one.
   - When an autopilot completes, `AiPilot` clears it.
+  - AI state transitions use `changeState(newState, newAutopilot)`, which routes through `setAutopilot()` for non-`Job` states.
 - `AiPilot.update()` performs safety tracking.
   - It increments `safeTime` only when the ship is not threatened.
   - It skips updates for non-functional ship states like `Landing`, `TakingOff`, `JumpingOut`, `JumpingIn`, `Disabled`, and `Exploding`.
@@ -73,7 +75,7 @@ When editing the pilot module:
 1. Read `src/pilot/aiPilot.js` first to understand the shared AI state machine.
 2. Keep pilot logic focused on state transitions and reactions, not on pathfinding or ship movement.
 3. Preserve the existing `Job`/`Flee`/`Avoid`/`Attack`/`Collecting`/`Despawning` contract unless a broader design change is approved.
-4. Use `setAutopilot()` whenever switching autopilots to ensure the previous autopilot is stopped.
+4. Use `setAutopilot()` whenever switching autopilots to ensure the previous autopilot is stopped. Never assign `this.autopilot` directly or null it manually; `setAutopilot()` stops the old autopilot, sets it to `null`, installs the new one and starts it.
 5. If adding a new pilot subclass, follow the same pattern of overriding `update()` and `updateX()` handlers.
 6. Update `docs/atlas/modules/job.md` or `docs/atlas/modules/autopilot.md` if the pilot behaviour change affects job/autopilot integration.
 

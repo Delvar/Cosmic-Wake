@@ -10,7 +10,7 @@ Open the row that matches the change. Read that module page, then the files. Do 
 | Frame loop, input wiring, startup | [modules/core.md](modules/core.md), `src/core/game.js` |
 | Systems, planets, gates, world setup | [modules/core.md](modules/core.md), `src/core/galaxy.js`, [modules/starSystem.md](modules/starSystem.md) |
 | Ship physics, cargo hold, landing state | [modules/ship.md](modules/ship.md), `src/ship/ship.js` |
-| Docking, boarding, mining, repair | [modules/ship.md](modules/ship.md), `src/ship/dockingContext.js`, [flows/landing-and-docking.md](flows/landing-and-docking.md) |
+| Docking, boarding, mining, repair | [modules/ship.md](modules/ship.md), `src/ship/dockingContext.js`, [flows/landing-and-docking.md](flows/landing-and-docking.md), [flows/mutual-dock.md](flows/mutual-dock.md) |
 | Player keys and assisted flight | [modules/pilot.md](modules/pilot.md), `src/pilot/playerPilot.js` |
 | AI personality and combat reaction | [modules/pilot.md](modules/pilot.md), `src/pilot/aiPilot.js` |
 | Long-running NPC role | [modules/job.md](modules/job.md) |

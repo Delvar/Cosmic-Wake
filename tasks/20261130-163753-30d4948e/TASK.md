@@ -60,4 +60,8 @@ Fixed context creation timing: added Flying precheck before subAutopilot delegat
 
 Added Flying precheck to boardShipAutopilot so pending docking context is created every tick (mirrors planet/asteroid fix); removed duplicate block. Lint clean.
 
+### 2026-12-14T09:32:24Z note
+
+Plan 1796401833082 archived. Key implemented: early pending DockingContext + _ownedDockingContext ownership guard in LandOnPlanet/LandOnAsteroidAutopilot (and BoardShipAutopilot); claim on target (Asteroid gets dockingContext for 1-ship limit); canLand/initiateLanding reuse pending exactly like boarding; updateTakingOff destroys context only on final Flying. Edge cases (planet context survives boarding/takeoff abort) enforced. See landing-and-docking.md Ownership section.
+
 ## Completion evidence

@@ -27,4 +27,8 @@ Initial creation from TODO.md migration at 2026-11-30.
 
 Full criteria block updated.
 
+### 2026-12-14T09:32:30Z note
+
+Plan 1796508542692 archived (MVP scope). Key implemented decisions: B triggers mutual dock on allied flying escort (isValidDockTarget); single shared DockingContext (requester=initiator owns it); target accepts via AiPilot 'Docking' state + DockWithShipAutopilot (non-requester); both ships use DockWithShipAutopilot + FlyToTarget sub-autopilot; target brakes then waits; initiateDocking activates context and both animate into Landing (no snap — see mutual-dock.md correction); mutual undock via DockingContext.takeOff() calling initiateTakeoff on both; AI holds 'Docking' until context cleared. Deferred: cargo/crew/fuel transfer, pilot swap, request/accept/deny UI. Acceptance criteria updated to reflect MVP (mutual approach + shared context done; full transfer/pilot swap still open).
+
 ## Completion evidence

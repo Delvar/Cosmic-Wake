@@ -311,6 +311,19 @@ Rules:
 
 ---
 
+## Autopilot lifecycle
+
+All autopilot changes go through `Pilot.setAutopilot()`; AI state transitions go through `AiPilot.changeState()`, which routes through `setAutopilot()` for non-`Job` states.
+
+Rules:
+
+* Never assign to `this.autopilot` directly, and never assign `null` to it manually.
+* To stop the current autopilot, call `this.setAutopilot(null)`.
+* To replace the current autopilot, call `this.setAutopilot(newAutopilot)` with the new autopilot instance.
+* `setAutopilot()` stops the current autopilot (if any), sets it to `null`, installs the new autopilot and starts it; do not add a separate `start()` call for an autopilot passed to `setAutopilot()`.
+
+---
+
 ## Object sealing
 
 Use `Object.seal(this)` in base classes where the object shape should remain fixed after construction.

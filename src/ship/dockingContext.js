@@ -10,6 +10,7 @@ import { CivilianAiPilot } from '/src/pilot/civilianAiPilot.js';
 import { EscortJob } from '/src/job/escortJob.js';
 import { DespawnJob } from '/src/job/despawnJob.js';
 import { LandOnPlanetDespawnAutopilot } from '/src/autopilot/landOnPlanetDespawnAutopilot.js';
+import { FactionRelationship } from '/src/core/faction.js';
 
 /**
  * DockingContext represents the in-game context for a landed or docked ship.
@@ -39,24 +40,41 @@ export class DockingContext {
         /** @type {'pending'|'active'|'aborted'} */
         this.status = status;
 
-        /** @type {boolean} Whether the ship is allowed to take off. */
-        this.hasTakeOffAction = !(this.target instanceof Ship);
-
-        /** @type {boolean} Whether undock action is available (only when boarding disabled ships). */
-        this.hasUndockAction = this.target instanceof Ship;
-
-        /** @type {boolean} Whether hull repair is available, only on celestial bodies. */
-        this.hasRepairAction = this.target instanceof CelestialBody;
-
-        /** @type {boolean} Whether the ship can start mining (only on asteroids). */
-        this.hasMiningAction = this.target instanceof Asteroid;
-
-        /** @type {boolean} Whether capture action is available (only when boarding disabled ships). */
-        this.hasCaptureAction = this.target instanceof Ship && this.target.state === 'Disabled';
-
-        /** @type {boolean} Whether transfer command action is available post-capture. */
+        // Default all action flags to false, then compute the real values
+        this.hasTakeOffAction = false;
+        this.hasUndockAction = false;
+        this.hasRepairAction = false;
+        this.hasMiningAction = false;
+        this.hasCaptureAction = false;
         this.hasTransferCommandAction = false;
 
+        this.recalculateActions();
+    }
+
+    /**
+     * Recomputes all action availability flags based on the current state of the context.
+     * Can be called after the docked ships or their relationship changes.
+     * @returns {void}
+     */
+    recalculateActions() {
+        const target = this.target;
+        const requester = this.requester;
+
+        const targetIsShip = target instanceof Ship;
+        const requesterIsShip = requester instanceof Ship;
+
+        this.hasTakeOffAction = !targetIsShip;
+        this.hasUndockAction = targetIsShip;
+        this.hasRepairAction = target instanceof CelestialBody;
+        this.hasMiningAction = target instanceof Asteroid;
+        this.hasCaptureAction = targetIsShip && target.state === 'Disabled';
+
+        // Transfer is available when both sides are ships, both are landed, and they are allies
+        if (requesterIsShip && targetIsShip) {
+            if (requester.getRelationship(target) === FactionRelationship.Allied) {
+                this.hasTransferCommandAction = true;
+            }
+        }
     }
 
     /**
@@ -174,24 +192,18 @@ export class DockingContext {
 
         /** @type {Ship} */
         const boardedShip = this.target;
-        // Transfer ownership
+
+        // Transfer ownership and repair
         boardedShip.faction = this.requester.faction;
-        // Repair the ship
         boardedShip.hullIntegrity = boardedShip.disabledThreshold + 1.0;
-        // Activate shield
         boardedShip.shield.activate();
-        // Set to flying state
-        boardedShip.setState('Flying');
-        // Clear hostiles
         boardedShip.hostiles.length = 0;
         boardedShip.lastAttacker = null;
 
-        // Clear the capture docking context from the captured ship so it can land on a planet for despawn
-        if (boardedShip.state == "Flying" || boardedShip.state == "Disabled") {
-            boardedShip.dockingContext = null;
-        } else {
-            throw new TypeError(`dockingContext is removed from on ship in state: ${boardedShip.state}`);
-        }
+        // Keep the captured ship in the same docked state as a mutual escort dock
+        // (Landed + shared active DockingContext)
+        boardedShip.setState('Landed');
+        boardedShip.dockingContext = this;
 
         // Assign new pilot based on captor's pilot type
         if (this.requester.pilot instanceof PlayerPilot) {
@@ -203,11 +215,13 @@ export class DockingContext {
             pilot.setJob(new DespawnJob(boardedShip, pilot));
             pilot.changeState('Despawning', new LandOnPlanetDespawnAutopilot(boardedShip));
             boardedShip.setPilot(pilot);
+            // Both ships take off (captured ship will despawn later via its new job if applicable)
+            this.undock();
         }
 
-        // Take off from the captured ship
-        this.takeOff();
-        this.hasTransferCommandAction = true;
+        // Re-evaluate all action flags now that the state has changed
+        this.recalculateActions();
+
         return true;
     }
 
@@ -219,11 +233,29 @@ export class DockingContext {
     transferCommand() {
         if (!this.requester || !this.target || !(this.target instanceof Ship)) return false;
         if (!this.hasTransferCommandAction) return false;
-        const other = this.target;
-        const tmp = this.requester.pilot;
-        this.requester.pilot = other.pilot;
-        other.pilot = tmp;
-        // Update UI binding would be external
+
+        const pilotA = this.requester.pilot; // pilot moving to target ship
+        const pilotB = this.target.pilot;   // pilot moving to requester ship
+
+        if (!pilotA || !pilotB) return false;
+
+        // Clear pilots first to avoid the same pilot object being on two ships
+        this.requester.pilot = null;
+        this.target.pilot = null;
+
+        // Propagate the new ship reference down the pilot/job/autopilot tree
+        pilotA.transferToShip(this.target);
+        pilotB.transferToShip(this.requester);
+
+        // Re-assign via setPilot (handles name update)
+        this.target.setPilot(pilotA);
+        this.requester.setPilot(pilotB);
+
+        const target = this.target;
+        const requester = this.requester;
+        this.requester = target;
+        this.target = requester;
+
         return true;
     }
 

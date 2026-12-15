@@ -16,7 +16,7 @@ export class Pilot {
     constructor(ship) {
         /** @type {Ship} The ship controlled by this pilot. */
         this.ship = ship;
-        /** @type {Autopilot<any>|null} The active autopilot controlling ship navigation (e.g., FlyToTargetAutopilot). */
+        /** @type {{transferToShip: Function} & Autopilot<any>|null} The active autopilot controlling ship navigation (e.g., FlyToTargetAutopilot). */
         this.autopilot = null;
 
         /**
@@ -58,6 +58,21 @@ export class Pilot {
             return this.autopilot.getStatus();
         }
         return 'Unknown';
+    }
+
+    /**
+     * Transfers this pilot (and its job/autopilot tree) to a new ship.
+     * Updates the ship reference on the pilot, job, and all autopilots.
+     * @param {Ship} newShip - The ship this pilot is now controlling.
+     * @returns {void}
+     */
+    transferToShip(newShip) {
+        if (this.ship === newShip) return;
+        this.ship = newShip;
+        const ap = /** @type {any} */ (this.autopilot);
+        if (ap) {
+            ap.transferToShip(newShip);
+        }
     }
 
     /**

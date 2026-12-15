@@ -392,6 +392,20 @@ export class AiPilot extends Pilot {
     }
 
     /**
+     * Transfers this pilot (and its job/autopilot tree) to a new ship.
+     * Updates the ship reference on the pilot, job, and all autopilots.
+     * @param {Ship} newShip - The ship this pilot is now controlling.
+     * @returns {void}
+     */
+    transferToShip(newShip) {
+        if (this.ship === newShip) return;
+        if (this.job) {
+            this.job.transferToShip(newShip);
+        }
+        super.transferToShip(newShip);
+    }
+
+    /**
      * Accepts a docking request from another ship: enter Docking state and start
      * the mutual-dock autopilot using the shared context.
      * @param {Ship} requester - The ship requesting docking.

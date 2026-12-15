@@ -50,6 +50,19 @@ export class EscortAutopilot extends Autopilot {
     }
 
     /**
+     * Transfers this autopilot (and any sub-autopilot) to a new ship.
+     * @param {Ship} newShip - The new ship.
+     * @returns {void}
+     */
+    transferToShip(newShip) {
+        if (this.ship === newShip) return;
+        if (this.target === newShip) {
+            this.target = this.ship;
+        }
+        super.transferToShip(newShip);
+    }
+
+    /**
      * Starts escort behaviour, validating the target ship and setting the initial state.
      * @override
      * @returns {void}
@@ -394,7 +407,6 @@ export class EscortAutopilot extends Autopilot {
             this.debugLog(() => console.log(`${this.constructor.name}: Reset to Starting due to sub-autopilot failure`));
         }
     }
-
 
     /**
      * Handles the 'Landing' state: lands on the same body as the escorted ship, aborting if it takes off.

@@ -1,6 +1,6 @@
 # Refactor ship-to-ship docking system
 
-- STATUS: DEV
+- STATUS: DONE
 - PRIORITY: 50
 - TAGS: game, roadmap, docking
 - DEPENDS_ON: 
@@ -10,12 +10,13 @@
 Currently docking is one-sided and fragile. Refactor so that when two ships dock, both receive a shared DockingContext object.
 
 ## Acceptance criteria
-- [ ] Shared DockingContext held by both ships (requester + target)
-- [ ] 1-dock limit enforced on disabled targets via pending/active status
-- [ ] requestDock + abort on concurrent claim for escorts and disabled
-- [ ] transferCommand + hasTransferCommandAction post-capture for pilot swap
-- [ ] clearFromShips + ownership guards prevent cross-context leaks
-- [ ] undock/capture actions work for disabled + open path to non-disabled escort docking
+- [x] Shared DockingContext held by both ships (requester + target)
+- [x] 1-dock limit enforced on disabled targets via pending/active status
+- [x] requestDock + abort on concurrent claim for escorts and disabled
+- [x] transferCommand + hasTransferCommandAction post-capture for pilot swap
+- [x] clearFromShips + ownership guards prevent cross-context leaks
+- [x] undock/capture actions work for disabled + open path to non-disabled escort docking
+- [x] Early pending DockingContext + _ownedDockingContext ownership guard implemented for LandOnPlanetAutopilot, LandOnAsteroidAutopilot and BoardShipAutopilot (claim on Asteroid for 1-ship limit); canLand/initiateLanding reuse pending context exactly like boarding; updateTakingOff destroys context only on final Flying state
 
 ## Context and relevant files
 [Fix Docking with disabled ship](../20261130-163848-7b8fd23b/TASK.md)
@@ -64,4 +65,17 @@ Added Flying precheck to boardShipAutopilot so pending docking context is create
 
 Plan 1796401833082 archived. Key implemented: early pending DockingContext + _ownedDockingContext ownership guard in LandOnPlanet/LandOnAsteroidAutopilot (and BoardShipAutopilot); claim on target (Asteroid gets dockingContext for 1-ship limit); canLand/initiateLanding reuse pending exactly like boarding; updateTakingOff destroys context only on final Flying. Edge cases (planet context survives boarding/takeoff abort) enforced. See landing-and-docking.md Ownership section.
 
+### 2026-12-14T10:12:43Z section updated
+
+Updated Acceptance criteria.
+
+### 2026-12-15T17:24:32Z section updated
+
+Updated Acceptance criteria.
+
+### 2026-12-15T17:24:43Z completed
+
+Refactor complete. transferCommand implemented with proper pilot propagation (transferToShip on Pilot/Job/Autopilot). capture() flow updated to leave boarded ship docked. recalculateActions() centralises all hasXXXAction flags. UI button added. All acceptance criteria met.
+
 ## Completion evidence
+Refactor complete. transferCommand implemented with proper pilot propagation (transferToShip on Pilot/Job/Autopilot). capture() flow updated to leave boarded ship docked. recalculateActions() centralises all hasXXXAction flags. UI button added. All acceptance criteria met.

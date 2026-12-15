@@ -57,6 +57,19 @@ export class Autopilot {
     }
 
     /**
+     * Transfers this autopilot (and any sub-autopilot) to a new ship.
+     * @param {Ship} newShip - The new ship.
+     * @returns {void}
+     */
+    transferToShip(newShip) {
+        if (this.ship === newShip) return;
+        this.ship = newShip;
+        if (this.subAutopilot) {
+            this.subAutopilot.transferToShip(newShip);
+        }
+    }
+
+    /**
      * Logs a message to the console if debug mode is enabled.
      * If a callback is passed, it is executed only when debug is true, so the console frame
      * is attributed to the caller location.

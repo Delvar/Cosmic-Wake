@@ -33,6 +33,7 @@ export class UiDomWindowDocking extends UiDomWindow {
         const startMiningButton = document.getElementById('docking-ui_start-mining');
         const stopMiningButton = document.getElementById('docking-ui_stop-mining');
         const captureButton = document.getElementById('docking-ui_capture');
+        const transferCommandButton = document.getElementById('docking-ui_transfer-command');
 
         if (!dockingName || !takeoffButton || !undockButton || !repairButton || !startMiningButton || !stopMiningButton || !captureButton) {
             throw new TypeError('Missing required element!');
@@ -48,7 +49,8 @@ export class UiDomWindowDocking extends UiDomWindow {
             !(repairButton instanceof HTMLButtonElement) ||
             !(startMiningButton instanceof HTMLButtonElement) ||
             !(stopMiningButton instanceof HTMLButtonElement) ||
-            !(captureButton instanceof HTMLButtonElement)
+            !(captureButton instanceof HTMLButtonElement) ||
+            !(transferCommandButton instanceof HTMLButtonElement)
         ) {
             throw new TypeError('Element not a HTMLButtonElement');
         }
@@ -67,10 +69,12 @@ export class UiDomWindowDocking extends UiDomWindow {
         this.stopMiningButton = stopMiningButton;
         /** @type {HTMLButtonElement} The capture button. */
         this.captureButton = captureButton;
+        /** @type {HTMLButtonElement} The transfer command button (added dynamically or via HTML). */
+        this.transferCommandButton = transferCommandButton;
         /** @type {DockingContext|null} The current docking context. */
         this.dockingContext = null;
 
-        /** @type {{landedObjectName: string|null, takeOffButtonState: string|null, undockButtonState: string|null, repairButtonState: string|null, miningStartButtonState: string|null, miningStopButtonState: string|null, captureButtonState: string|null}} The last displayed values to avoid unnecessary DOM updates. */
+        /** @type {{landedObjectName: string|null, takeOffButtonState: string|null, undockButtonState: string|null, repairButtonState: string|null, miningStartButtonState: string|null, miningStopButtonState: string|null, captureButtonState: string|null, transferCommandButtonState: string|null}} The last displayed values to avoid unnecessary DOM updates. */
         this._lastDisplayed = {
             landedObjectName: null,
             takeOffButtonState: ButtonState.HIDDEN,
@@ -78,7 +82,8 @@ export class UiDomWindowDocking extends UiDomWindow {
             repairButtonState: ButtonState.HIDDEN,
             miningStartButtonState: ButtonState.HIDDEN,
             miningStopButtonState: ButtonState.HIDDEN,
-            captureButtonState: ButtonState.HIDDEN
+            captureButtonState: ButtonState.HIDDEN,
+            transferCommandButtonState: ButtonState.HIDDEN
         };
 
         // Bind event handlers
@@ -88,6 +93,7 @@ export class UiDomWindowDocking extends UiDomWindow {
         this.startMiningButton.onclick = this.onStartMining.bind(this);
         this.stopMiningButton.onclick = this.onStopMining.bind(this);
         this.captureButton.onclick = this.onCapture.bind(this);
+        this.transferCommandButton.onclick = this.onTransferCommand.bind(this);
 
         if (new.target === UiDomWindowDocking) Object.seal(this);
     }
@@ -106,6 +112,7 @@ export class UiDomWindowDocking extends UiDomWindow {
         this._lastDisplayed.miningStopButtonState = null;
         this._lastDisplayed.captureButtonState = null;
         this._lastDisplayed.undockButtonState = null;
+        this._lastDisplayed.transferCommandButtonState = null;
         this.update();
     }
 
@@ -158,6 +165,13 @@ export class UiDomWindowDocking extends UiDomWindow {
         if (undockButtonState !== this._lastDisplayed.undockButtonState) {
             this._setButtonState(this.undockButton, undockButtonState);
             this._lastDisplayed.undockButtonState = undockButtonState;
+        }
+
+        // Transfer command (allied ship-to-ship or post-capture)
+        const transferCommandButtonState = this.dockingContext.hasTransferCommandAction ? ButtonState.ACTIVE : ButtonState.HIDDEN;
+        if (this.transferCommandButton && transferCommandButtonState !== this._lastDisplayed.transferCommandButtonState) {
+            this._setButtonState(this.transferCommandButton, transferCommandButtonState);
+            this._lastDisplayed.transferCommandButtonState = transferCommandButtonState;
         }
 
         // Normal planet/asteroid docking - show normal buttons
@@ -258,6 +272,18 @@ export class UiDomWindowDocking extends UiDomWindow {
     onCapture() {
         if (this.dockingContext) {
             this.dockingContext.capture();
+            // Update UI to toggle buttons
+            this.update();
+        }
+    }
+
+    /**
+     * Handles the transferCommand button click.
+     * @returns {void}
+     */
+    onTransferCommand() {
+        if (this.dockingContext) {
+            this.dockingContext.transferCommand();
             // Update UI to toggle buttons
             this.update();
         }

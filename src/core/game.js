@@ -521,6 +521,10 @@ export class GameManager {
      * @param {number} deltaTime - Time elapsed since the last update in seconds.
      */
     update(deltaTime) {
+        if (this.playerShip.pilot !== this.playerPilot) {
+            this.playerShip = this.playerPilot.ship;
+            this.cameraTarget = this.playerShip;
+        }
         const currentTime = performance.now();
         this.updateGalaxy(deltaTime);
         this.spawnAiShipsIfNeeded(currentTime);
@@ -553,6 +557,8 @@ export class GameManager {
                 for (let j = i + 1; j < starSystem.ships.length; ++j) {
                     const shipB = starSystem.ships[j];
                     if (!shipB || shipB.state !== 'Flying') continue;
+                    // Exclude ships trying to dock together.
+                    if (shipA.dockingContext && shipB.dockingContext && shipA.dockingContext === shipB.dockingContext) continue;
                     const dist = shipA.position.distanceTo(shipB.position);
                     const minDist = shipA.radius + shipB.radius;
                     if (dist < minDist && dist > 0.0) {

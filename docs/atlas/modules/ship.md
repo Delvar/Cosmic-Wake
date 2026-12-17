@@ -37,7 +37,7 @@ It is the core game object for vessels and coordinates:
   - The ship owns one shield instance and forwards shield updates and damage handling.
 - Cargo is stored as a map by commodity type.
   - `cargoUsed`, `cargoAvailable`, `addCargo()`, and `removeCargo()` are computed accessors.
-- Ship visuals and effects rely on `Trail`, `featurePoints`, and color properties.
+- Ship visuals and effects rely on `Trail`, `featurePoints`, and colour properties.
 - Ship creation uses helper modules for names and types.
   - `shipNameGenerator.js` maps job classes to ship naming conventions.
 - Performance-sensitive code uses scratch `Vector2D` objects.

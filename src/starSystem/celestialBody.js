@@ -12,14 +12,14 @@ import { Camera } from '/src/camera/camera.js';
  * A celestial subtype definition.
  * @typedef {object} CelestialSubtype
  * @property {string} subtype - The name of the subtype (e.g. "Gas Giant").
- * @property {Colour} color - The display colour of this subtype.
+ * @property {Colour} colour - The display colour of this subtype.
  */
 
 /**
  * A celestial type definition.
  * @typedef {object} CelestialType
  * @property {string} type - The main type name (e.g. "planet", "star").
- * @property {Colour} color - The base colour used when no subtype is chosen.
+ * @property {Colour} colour - The base colour used when no subtype is chosen.
  * @property {{[key: string]: CelestialSubtype}} [subtypes] - Optional map of subtypes (only used by planets).
  */
 
@@ -30,50 +30,50 @@ import { Camera } from '/src/camera/camera.js';
 export const celestialTypes = {
     'star': {
         type: 'star',
-        color: new Colour(1.0, 1.0, 0.0),
+        colour: new Colour(1.0, 1.0, 0.0),
         subtypes: {}
     },
     'planet': {
         type: 'planet',
-        color: new Colour(0.0, 0.0, 1.0),
+        colour: new Colour(0.0, 0.0, 1.0),
         subtypes: {
-            'Chthonian': { subtype: 'Chthonian', color: new Colour(1.0, 0.27, 0.0) },
-            'Carbon': { subtype: 'Carbon', color: new Colour(0.41, 0.41, 0.41) },
-            'Desert': { subtype: 'Desert', color: new Colour(0.96, 0.64, 0.38) },
-            'Gas Dwarf': { subtype: 'Gas Dwarf', color: new Colour(0.68, 0.85, 0.90) },
-            'Gas Giant': { subtype: 'Gas Giant', color: new Colour(1.0, 0.65, 0.0) },
-            'Helium': { subtype: 'Helium', color: new Colour(0.94, 0.97, 1.0) },
-            'Hycean': { subtype: 'Hycean', color: new Colour(0.0, 0.81, 0.82) },
-            'Ice Giant': { subtype: 'Ice Giant', color: new Colour(0.0, 0.75, 1.0) },
-            'Ice': { subtype: 'Ice', color: new Colour(0.53, 0.81, 0.92) },
-            'Iron': { subtype: 'Iron', color: new Colour(0.66, 0.66, 0.66) },
-            'Lava': { subtype: 'Lava', color: new Colour(1.0, 0.0, 0.0) },
-            'Ocean': { subtype: 'Ocean', color: new Colour(0.0, 0.41, 0.58) },
-            'Protoplanet': { subtype: 'Protoplanet', color: new Colour(0.55, 0.53, 0.47) },
-            'Puffy': { subtype: 'Puffy', color: new Colour(0.87, 0.63, 0.87) },
-            'Super-puff': { subtype: 'Super-puff', color: new Colour(0.93, 0.51, 0.93) },
-            'Silicate': { subtype: 'Silicate', color: new Colour(0.75, 0.75, 0.75) },
-            'Terrestrial': { subtype: 'Terrestrial', color: new Colour(0.0, 0.0, 1.0) }
+            'Chthonian': { subtype: 'Chthonian', colour: new Colour(1.0, 0.27, 0.0) },
+            'Carbon': { subtype: 'Carbon', colour: new Colour(0.41, 0.41, 0.41) },
+            'Desert': { subtype: 'Desert', colour: new Colour(0.96, 0.64, 0.38) },
+            'Gas Dwarf': { subtype: 'Gas Dwarf', colour: new Colour(0.68, 0.85, 0.90) },
+            'Gas Giant': { subtype: 'Gas Giant', colour: new Colour(1.0, 0.65, 0.0) },
+            'Helium': { subtype: 'Helium', colour: new Colour(0.94, 0.97, 1.0) },
+            'Hycean': { subtype: 'Hycean', colour: new Colour(0.0, 0.81, 0.82) },
+            'Ice Giant': { subtype: 'Ice Giant', colour: new Colour(0.0, 0.75, 1.0) },
+            'Ice': { subtype: 'Ice', colour: new Colour(0.53, 0.81, 0.92) },
+            'Iron': { subtype: 'Iron', colour: new Colour(0.66, 0.66, 0.66) },
+            'Lava': { subtype: 'Lava', colour: new Colour(1.0, 0.0, 0.0) },
+            'Ocean': { subtype: 'Ocean', colour: new Colour(0.0, 0.41, 0.58) },
+            'Protoplanet': { subtype: 'Protoplanet', colour: new Colour(0.55, 0.53, 0.47) },
+            'Puffy': { subtype: 'Puffy', colour: new Colour(0.87, 0.63, 0.87) },
+            'Super-puff': { subtype: 'Super-puff', colour: new Colour(0.93, 0.51, 0.93) },
+            'Silicate': { subtype: 'Silicate', colour: new Colour(0.75, 0.75, 0.75) },
+            'Terrestrial': { subtype: 'Terrestrial', colour: new Colour(0.0, 0.0, 1.0) }
         }
     },
     'satellite': {
         type: 'satellite',
-        color: new Colour(0.5, 0.5, 0.5),
+        colour: new Colour(0.5, 0.5, 0.5),
         subtypes: {}
     },
     'comet': {
         type: 'comet',
-        color: new Colour(1.0, 1.0, 1.0),
+        colour: new Colour(1.0, 1.0, 1.0),
         subtypes: {}
     },
     'asteroid': {
         type: 'asteroid',
-        color: new Colour(0.55, 0.27, 0.07),
+        colour: new Colour(0.55, 0.27, 0.07),
         subtypes: {}
     },
     'jumpgate': {
         type: 'jumpgate',
-        color: new Colour(0.25, 0.25, 1.0),
+        colour: new Colour(0.25, 0.25, 1.0),
         subtypes: {}
     }
 };
@@ -89,7 +89,7 @@ export class CelestialBody extends GameObject {
      * @param {StarSystem} starSystem - The star system the body belongs to.
      * @param {number} distance - The distance from the parent body or origin in world units.
      * @param {number} radius - The radius of the celestial body in world units.
-     * @param {Colour} color - The color of the celestial body.
+     * @param {Colour} colour - The colour of the celestial body.
      * @param {CelestialBody|null} parent - The parent celestial body (e.g., a planet for a moon).
      * @param {number} angle - The initial angle relative to the parent in radians.
      * @param {CelestialType} type - The type of celestial body from celestialTypes.
@@ -97,7 +97,7 @@ export class CelestialBody extends GameObject {
      * @param {string|null} name - The name of the celestial body.
      * @param {PlanetaryRing|null} ring - An optional ring around the body.
      */
-    constructor(starSystem, distance, radius, color, parent = null, angle = 0.0, type = celestialTypes['planet'], subtype = null, name = null, ring = null) {
+    constructor(starSystem, distance, radius, colour, parent = null, angle = 0.0, type = celestialTypes['planet'], subtype = null, name = null, ring = null) {
         super(new Vector2D(0.0, 0.0), starSystem);
         /** @type {Vector2D} The position of the celestial body in world coordinates, calculated from parent and angle. */
         this.position = new Vector2D(
@@ -108,8 +108,8 @@ export class CelestialBody extends GameObject {
         this.distance = distance;
         /** @type {number} The radius of the celestial body in world units. */
         this.radius = radius;
-        /** @type {Colour} The color of the celestial body. */
-        this.color = color;
+        /** @type {Colour} The colour of the celestial body. */
+        this.colour = colour;
         /** @type {CelestialBody|null} The parent celestial body (e.g., a planet for a moon). */
         this.parent = parent;
         /** @type {number} The initial angle relative to the parent in radians. */
@@ -166,11 +166,11 @@ export class CelestialBody extends GameObject {
                 lightX, lightY, 0.0,
                 screenX, screenY, scaledRadius * 3
             );
-            gradient.addColorStop(0.0, this.color.toRGB());
+            gradient.addColorStop(0.0, this.colour.toRGB());
             gradient.addColorStop(1, 'rgb(0.0,  0.0,  0.0)');
             fillStyle = gradient;
         } else {
-            fillStyle = this.color.toRGB();
+            fillStyle = this.colour.toRGB();
         }
 
         ctx.beginPath();
@@ -213,16 +213,16 @@ export class PlanetaryRing {
      * Creates a new PlanetaryRing instance.
      * @param {number} innerRadius - The inner radius of the ring as a fraction of the planet's radius.
      * @param {number} outerRadius - The outer radius of the ring as a fraction of the planet's radius.
-     * @param {Colour} color - The color of the ring.
+     * @param {Colour} colour - The colour of the ring.
      * @param {number} tiltAngle - The tilt angle of the ring in radians.
      */
-    constructor(innerRadius, outerRadius, color, tiltAngle = Math.PI / 2.5) {
+    constructor(innerRadius, outerRadius, colour, tiltAngle = Math.PI / 2.5) {
         /** @type {number} The inner radius of the ring as a fraction of the planet's radius. */
         this.innerRadius = innerRadius;
         /** @type {number} The outer radius of the ring as a fraction of the planet's radius. */
         this.outerRadius = outerRadius;
-        /** @type {Colour} The color of the ring. */
-        this.color = color;
+        /** @type {Colour} The colour of the ring. */
+        this.colour = colour;
         /** @type {number} The tilt angle of the ring in radians. */
         this.tiltAngle = tiltAngle;
         /** @type {number} The scaling factor for the ring, based on the ratio of inner to outer radius. */
@@ -252,7 +252,7 @@ export class PlanetaryRing {
         ctx.beginPath();
         ctx.ellipse(flooredX, flooredY, scaledOuterRadius, scaledOuterRadius * tiltFactor, 0.0, Math.PI, TWO_PI);
         ctx.ellipse(flooredX, flooredY, scaledInnerRadius, scaledInnerRadius * innerTiltFactor, 0.0, Math.PI, TWO_PI);
-        ctx.fillStyle = this.color.toRGBA();
+        ctx.fillStyle = this.colour.toRGBA();
         ctx.fill('evenodd');
         ctx.restore();
     }
@@ -278,7 +278,7 @@ export class PlanetaryRing {
         ctx.beginPath();
         ctx.ellipse(flooredX, flooredY, scaledOuterRadius, scaledOuterRadius * tiltFactor, 0.0, 0.0, Math.PI);
         ctx.ellipse(flooredX, flooredY, scaledInnerRadius, scaledInnerRadius * innerTiltFactor, 0.0, 0.0, Math.PI);
-        ctx.fillStyle = this.color.toRGBA();
+        ctx.fillStyle = this.colour.toRGBA();
         ctx.fill('evenodd');
         ctx.restore();
     }
@@ -294,7 +294,7 @@ export class Planet extends CelestialBody {
      * @param {StarSystem} starSystem - The star system the body belongs to.
      * @param {number} distance - The distance from the parent body or origin in world units.
      * @param {number} radius - The radius of the celestial body in world units.
-     * @param {Colour} color - The color of the celestial body.
+     * @param {Colour} colour - The colour of the celestial body.
      * @param {CelestialBody|null} parent - The parent celestial body (e.g., a planet for a moon).
      * @param {number} angle - The initial angle relative to the parent in radians.
      * @param {CelestialType} type - The type of celestial body from celestialTypes.
@@ -302,8 +302,8 @@ export class Planet extends CelestialBody {
      * @param {string} name - The name of the celestial body.
      * @param {PlanetaryRing|null} ring - An optional ring around the body.
      */
-    constructor(starSystem, distance, radius, color, parent = null, angle = 0.0, type = celestialTypes['planet'], subtype = null, name = '', ring = null) {
-        super(starSystem, distance, radius, color, parent, angle, type, subtype, name, ring);
+    constructor(starSystem, distance, radius, colour, parent = null, angle = 0.0, type = celestialTypes['planet'], subtype = null, name = '', ring = null) {
+        super(starSystem, distance, radius, colour, parent, angle, type, subtype, name, ring);
         if (new.target === Planet) Object.seal(this);
     }
 }
@@ -318,7 +318,7 @@ export class Star extends CelestialBody {
      * @param {StarSystem} starSystem - The star system the body belongs to.
      * @param {number} distance - The distance from the parent body or origin in world units.
      * @param {number} radius - The radius of the celestial body in world units.
-     * @param {Colour} color - The color of the celestial body.
+     * @param {Colour} colour - The colour of the celestial body.
      * @param {CelestialBody|null} parent - The parent celestial body (e.g., a planet for a moon).
      * @param {number} angle - The initial angle relative to the parent in radians.
      * @param {CelestialType} type - The type of celestial body from celestialTypes.
@@ -326,8 +326,8 @@ export class Star extends CelestialBody {
      * @param {string} name - The name of the celestial body.
      * @param {PlanetaryRing|null} ring - An optional ring around the body.
      */
-    constructor(starSystem, distance, radius, color, parent = null, angle = 0.0, type = celestialTypes['star'], subtype = null, name = 'Unknown Star', ring = null) {
-        super(starSystem, distance, radius, color, parent, angle, type, subtype, name, ring);
+    constructor(starSystem, distance, radius, colour, parent = null, angle = 0.0, type = celestialTypes['star'], subtype = null, name = 'Unknown Star', ring = null) {
+        super(starSystem, distance, radius, colour, parent, angle, type, subtype, name, ring);
         if (new.target === Star) Object.seal(this);
     }
 }
@@ -353,7 +353,7 @@ export class JumpGate extends CelestialBody {
         const radius = 50.0;
         const dist = 1000.0;
         const angle = Math.atan2(norm.x, norm.y);
-        super(starSystem, dist, radius, celestialTypes['jumpgate'].color, null, angle, celestialTypes['jumpgate'], null, lane.target.name);
+        super(starSystem, dist, radius, celestialTypes['jumpgate'].colour, null, angle, celestialTypes['jumpgate'], null, lane.target.name);
         /** @type {Hyperlane} The hyperlane connection between two star systems. */
         this.lane = lane;
 
@@ -371,7 +371,7 @@ export class JumpGate extends CelestialBody {
         const radius = camera.worldToSize(this.radius);
         ctx.beginPath();
         ctx.arc(this._scratchScreenPos.x, this._scratchScreenPos.y, radius, 0.0, TWO_PI);
-        ctx.strokeStyle = this.color.toRGB();
+        ctx.strokeStyle = this.colour.toRGB();
         ctx.lineWidth = camera.worldToSize(5);
         ctx.stroke();
         ctx.closePath();

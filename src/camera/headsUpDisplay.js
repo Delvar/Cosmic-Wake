@@ -126,7 +126,7 @@ export class HeadsUpDisplay {
      * @param {string} text - Text to draw.
      * @param {number} x - X coordinate.
      * @param {number} y - Y coordinate.
-     * @param {string} fillColour - Fill color (RGB string).
+     * @param {string} fillColour - Fill colour (RGB string).
      * @param {string} textAlign - Text alignment ('left', 'center', 'right').
      * @returns {void}
      */
@@ -249,7 +249,7 @@ export class HeadsUpDisplay {
 
     /**
      * Draws a navigational ring with arrows and optional name tags for objects in the star system.
-     * @param {Colour} ringColour - The color of the ring and arrows.
+     * @param {Colour} ringColour - The colour of the ring and arrows.
      * @param {number} ringRadius - The radius of the ring in screen space.
      * @param {GameObject[]} objects - Array of game objects to draw arrows or names for.
      * @param {GameObject|null} target - The target object, which gets a larger arrow if outside the ring.
@@ -428,22 +428,22 @@ export class HeadsUpDisplay {
         let width = Math.round(barWidth * shieldRatio * 0.5);
 
         // Shield bar
-        let shieldFillColor = Colour.Blue;
+        let shieldFillColour = Colour.Blue;
         if (ship.shield.rapidRechargeEffectTime > 0.0) {
             const now = Date.now();
-            shieldFillColor = (Math.floor(now / 100) % 2 === 0) ? Colour.BlueLight : Colour.Blue;
+            shieldFillColour = (Math.floor(now / 100) % 2 === 0) ? Colour.BlueLight : Colour.Blue;
         }
-        this.drawBar(barGap, top, barWidth, barHeight, Colour.BlueDark, shieldFillColor, width * 2.0);
+        this.drawBar(barGap, top, barWidth, barHeight, Colour.BlueDark, shieldFillColour, width * 2.0);
 
         // Hull bar
         top = top - barGap - barHeight;
         width = Math.round(barWidth * hullRatio * 0.5);
-        let hullFillColor = Colour.Green;
+        let hullFillColour = Colour.Green;
         if (ship.protectionTime > 0.0) {
             const now = Date.now();
-            hullFillColor = (Math.floor(now / 100) % 2 === 0) ? Colour.GreenLight : Colour.Green;
+            hullFillColour = (Math.floor(now / 100) % 2 === 0) ? Colour.GreenLight : Colour.Green;
         }
-        this.drawBar(barGap, top, barWidth, barHeight, Colour.GreenDark, hullFillColor, width * 2.0);
+        this.drawBar(barGap, top, barWidth, barHeight, Colour.GreenDark, hullFillColour, width * 2.0);
     }
 
     /**
@@ -452,12 +452,12 @@ export class HeadsUpDisplay {
      * @param {number} y - Y position of the bar.
      * @param {number} width - Width of the bar.
      * @param {number} height - Height of the bar.
-     * @param {Colour} backgroundColor - Background color of the bar.
-     * @param {Colour} fillColor - Fill color of the bar.
+     * @param {Colour} backgroundColour - Background colour of the bar.
+     * @param {Colour} fillColour - Fill colour of the bar.
      * @param {number} fillWidth - Width of the fill area (centred).
      * @returns {void}
      */
-    drawBar(x, y, width, height, backgroundColor, fillColor, fillWidth) {
+    drawBar(x, y, width, height, backgroundColour, fillColour, fillWidth) {
         const centerX = x + width / 2.0;
         const halfFill = fillWidth / 2.0;
 
@@ -465,9 +465,9 @@ export class HeadsUpDisplay {
             this.hudOutlineCtx.save();
             this.hudCtx.save();
 
-            this.hudCtx.fillStyle = backgroundColor.toRGB();
+            this.hudCtx.fillStyle = backgroundColour.toRGB();
             this.hudCtx.fillRect(x, y, width, height);
-            this.hudCtx.fillStyle = fillColor.toRGB();
+            this.hudCtx.fillStyle = fillColour.toRGB();
             this.hudCtx.fillRect(centerX - halfFill, y, fillWidth, height);
 
             this.hudOutlineCtx.fillStyle = white;
@@ -481,9 +481,9 @@ export class HeadsUpDisplay {
         } else {
             this.foregroundCtx.save();
 
-            this.foregroundCtx.fillStyle = backgroundColor.toRGB();
+            this.foregroundCtx.fillStyle = backgroundColour.toRGB();
             this.foregroundCtx.fillRect(x, y, width, height);
-            this.foregroundCtx.fillStyle = fillColor.toRGB();
+            this.foregroundCtx.fillStyle = fillColour.toRGB();
             this.foregroundCtx.fillRect(centerX - halfFill, y, fillWidth, height);
 
             this.foregroundCtx.strokeStyle = black;

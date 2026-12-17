@@ -96,7 +96,7 @@ export class Ship extends GameObject {
          *   hull: Colour
          * }}
          */
-        this.colors = {
+        this.colours = {
             cockpit: this.generateRandomWindowColour(),
             wings: this.generateRandomColor(),
             hull: this.generateRandomGrey()
@@ -589,7 +589,7 @@ export class Ship extends GameObject {
         }
 
         // Create the trail using wing colour
-        this.trail = new Trail(2, 1.0, 3.0, this.colors.wings.toRGBA(0.5));
+        this.trail = new Trail(2, 1.0, 3.0, this.colours.wings.toRGBA(0.5));
     }
 
     /**
@@ -632,7 +632,7 @@ export class Ship extends GameObject {
 
     /**
      * Generates a random blue shade for the cockpit.
-     * @returns {Colour} A blue-tinted color object.
+     * @returns {Colour} A blue-tinted colour object.
      */
     generateRandomWindowColour() {
         const r = randomBetween(0.5, 0.8);
@@ -642,8 +642,8 @@ export class Ship extends GameObject {
     }
 
     /**
-     * Generates a fully random color for the wings.
-     * @returns {Colour} A random color object.
+     * Generates a fully random colour for the wings.
+     * @returns {Colour} A random colour object.
      */
     generateRandomColor() {
         const colours = [Colour.Red, Colour.RedOrange, Colour.Orange, Colour.OrangeYellow, Colour.Yellow, Colour.YellowGreen, Colour.Green, Colour.GreenBlue, Colour.Blue, Colour.BluePurple, Colour.Purple, Colour.PurpleRed, Colour.RedLight, Colour.RedOrangeLight, Colour.OrangeLight, Colour.OrangeYellowLight, Colour.YellowLight, Colour.YellowGreenLight, Colour.GreenLight, Colour.GreenBlueLight, Colour.BlueLight, Colour.BluePurpleLight, Colour.PurpleLight, Colour.PurpleRedLight, Colour.RedDark, Colour.RedOrangeDark, Colour.OrangeDark, Colour.OrangeYellowDark, Colour.YellowDark, Colour.YellowGreenDark, Colour.GreenDark, Colour.GreenBlueDark, Colour.BlueDark, Colour.BluePurpleDark, Colour.PurpleDark, Colour.PurpleRedDark];
@@ -652,7 +652,7 @@ export class Ship extends GameObject {
 
     /**
      * Generates a random grey shade for the hull.
-     * @returns {Colour} A grey color object.
+     * @returns {Colour} A grey colour object.
      */
     generateRandomGrey() {
         const colours = [
@@ -668,7 +668,7 @@ export class Ship extends GameObject {
      * @returns {Colour} The colour ref.
      */
     getColour(component) {
-        return this.colors[component];
+        return this.colours[component];
     }
 
     /**
@@ -676,12 +676,12 @@ export class Ship extends GameObject {
      * @returns {void}
      */
     setColours(c) {
-        const oldWings = this.colors.wings;
-        this.colors.cockpit = c.cockpit;
-        this.colors.wings = c.wings;
-        this.colors.hull = c.hull;
+        const oldWings = this.colours.wings;
+        this.colours.cockpit = c.cockpit;
+        this.colours.wings = c.wings;
+        this.colours.hull = c.hull;
         if (oldWings !== c.wings) {
-            this.trail = new Trail(2, 1.0, 3.0, this.colors.wings.toRGBA(0.5));
+            this.trail = new Trail(2, 1.0, 3.0, this.colours.wings.toRGBA(0.5));
         }
     }
 
@@ -1881,7 +1881,7 @@ export class Ship extends GameObject {
         ctx.scale(scale, scale * this.stretchFactor);
 
         // Draw ship body as a triangle
-        ctx.fillStyle = this.colors.hull.toRGB();
+        ctx.fillStyle = this.colours.hull.toRGB();
         ctx.beginPath();
         ctx.moveTo(0.0, -15.0);
         ctx.lineTo(10, 10.0);
@@ -1902,7 +1902,7 @@ export class Ship extends GameObject {
         if (this.thrustTime <= 0.0) return; // Skip if no thrust effect
         ctx.save();
         ctx.globalCompositeOperation = "hard-light";
-        // Draw layered thrust effects with varying colors and sizes
+        // Draw layered thrust effects with varying colours and sizes
         ctx.fillStyle = new Colour(1, 0.0, 0.0, 0.5).toRGBA();
         ctx.beginPath();
         for (let i = 0.0; i < this.featurePoints.engines.length; i++) {
@@ -2097,18 +2097,18 @@ export class Ship extends GameObject {
             brightness = Math.abs(Math.sin(this.age * 13.0) * Math.cos(this.age * 7.0));
             brightness = (brightness *= blink) > 0.50 ? 1 : brightness;
             brightness *= blink;
-            colour = this.colors.cockpit.clone();
+            colour = this.colours.cockpit.clone();
             const multiplier = 0.2 + brightness * 0.8;
             colour.r *= multiplier;
             colour.g *= multiplier;
             colour.b *= multiplier;
         } else if (this.state === 'Exploding') {
-            colour = this.colors.cockpit.clone();
+            colour = this.colours.cockpit.clone();
             colour.r *= 0.2;
             colour.g *= 0.2;
             colour.b *= 0.2;
         } else {
-            colour = this.colors.cockpit;
+            colour = this.colours.cockpit;
         }
 
         const colourString = colour.toRGB();

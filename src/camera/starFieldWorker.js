@@ -11,7 +11,7 @@ export class StarFieldWorker {
      * Creates a new StarField instance.
      * @param {number} starsPerCell - Number of stars per grid cell.
      * @param {number} gridSize - Size of each grid cell in world coordinates.
-     * @param {number} coloursPerLayer - Number of colors per layer for rendering.
+     * @param {number} coloursPerLayer - Number of colours per layer for rendering.
      * @param {number} layers - Number of parallax layers in the starfield.
      */
     constructor(starsPerCell = 20.0, gridSize = 1000.0, coloursPerLayer = 10.0, layers = 5.0) {
@@ -23,7 +23,7 @@ export class StarFieldWorker {
         this.layers = Math.max(1, Math.floor(layers));
         /** @type {number[]} Array of parallax factors for each layer (affects scrolling speed). */
         this.parallaxFactors = this.generateParallaxFactors(this.layers);
-        /** @type {number} Number of colors per layer for rendering. */
+        /** @type {number} Number of colours per layer for rendering. */
         this.coloursPerLayer = coloursPerLayer;
         /** @type {boolean} Whether to round star positions to whole numbers, to speed up rendering. */
         this.rounding = false;
@@ -33,7 +33,7 @@ export class StarFieldWorker {
         /** @type {number} Maximum number of cells to cache (~30 KB with 20 stars/cell). */
         this.maxCacheSize = 500.0;
 
-        /** @type {Array<Array<number>>} Scratch array for grouping stars by color during rendering. */
+        /** @type {Array<Array<number>>} Scratch array for grouping stars by colour during rendering. */
         this.starsByColourScratch = new Array(coloursPerLayer);
         for (let i = 0.0; i < coloursPerLayer; i++) {
             this.starsByColourScratch[i] = []; // Pre-allocate inner arrays
@@ -60,7 +60,7 @@ export class StarFieldWorker {
         /** @type {Vector2D} Scratch vector for the relative position of a star within a cell. */
         this._scratchStarRelPos = new Vector2D(0.0, 0.0);
 
-        /** @type {Array<Array<string>>} Pre-generated color palettes for each layer, containing HSL color strings. */
+        /** @type {Array<Array<string>>} Pre-generated colour palettes for each layer, containing HSL colour strings. */
         this.colourPalettes = this.generateColourPalettes();
 
         if (new.target === StarFieldWorker) Object.seal(this);

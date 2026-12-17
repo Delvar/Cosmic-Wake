@@ -3,7 +3,7 @@
 import { clamp } from '/src/core/utils.js';
 
 /**
- * Represents a color with red, green, blue, and alpha components.
+ * Represents a colour with red, green, blue, and alpha components.
  * All components are expected to be in the range [0, 1].
  */
 export class Colour {
@@ -15,13 +15,13 @@ export class Colour {
      * @param {number} a - The alpha component (0.0 to  1.0, default is 1.0 for fully opaque).
      */
     constructor(r, g, b, a = 1.0) {
-        /** @type {number} The red component of the color (0.0 to  1.0). */
+        /** @type {number} The red component of the colour (0.0 to  1.0). */
         this.r = r;
-        /** @type {number} The green component of the color (0.0 to  1.0). */
+        /** @type {number} The green component of the colour (0.0 to  1.0). */
         this.g = g;
-        /** @type {number} The blue component of the color (0.0 to  1.0). */
+        /** @type {number} The blue component of the colour (0.0 to  1.0). */
         this.b = b;
-        /** @type {number} The alpha component of the color (0.0 to  1.0, default is 1.0 for fully opaque). */
+        /** @type {number} The alpha component of the colour (0.0 to  1.0, default is 1.0 for fully opaque). */
         this.a = a;
         /**
          * Cache object storing computed RGB and hex string representations.
@@ -62,7 +62,7 @@ export class Colour {
     }
 
     /**
-     * Converts the color to an RGB string format.
+     * Converts the colour to an RGB string format.
      * @returns {string} The RGB string in the format 'rgb(r, g, b)', where r, g, b are integers from 0.0 to 255.0.
      */
     toRGB() {
@@ -76,7 +76,7 @@ export class Colour {
     }
 
     /**
-     * Converts the color to an RGBA string format, with an alpha override.
+     * Converts the colour to an RGBA string format, with an alpha override.
      * @param {number|null} overrideAlpha - An alpha value to override the instance’s alpha (clamped between 0.0 and  1.0).
      * @returns {string} The RGBA string in the format 'rgba(r, g, b, a)', where r, g, b are integers from 0.0 to  255.0, and a is from 0.0 to 1.0.
      */
@@ -89,7 +89,7 @@ export class Colour {
     }
 
     /**
-     * Converts the color to a hexadecimal string without the alpha channel.
+     * Converts the colour to a hexadecimal string without the alpha channel.
      * @returns {string} The hex string in the format '#rrggbb', where each component is a two-digit hexadecimal value.
      */
     toHex() {
@@ -103,7 +103,7 @@ export class Colour {
     }
 
     /**
-     * Converts the color to a hexadecimal string including the alpha channel.
+     * Converts the colour to a hexadecimal string including the alpha channel.
      * @returns {string} The hex string in the format '#rrggbbaa', where each component is a two-digit hexadecimal value.
      */
     toHexAlpha() {
@@ -114,7 +114,7 @@ export class Colour {
         return `#${toHex(this.r)}${toHex(this.g)}${toHex(this.b)}${toHex(this.a)}`;
     }
 
-    // Static instances of 1970s-style muted colors (12 total)
+    // Static instances of 1970s-style muted colours (12 total)
     static Red = Object.freeze(new Colour(0.898, 0.451, 0.451));               // #E57373
     static RedOrange = Object.freeze(new Colour(0.925, 0.541, 0.416));         // #ECA682
     static Orange = Object.freeze(new Colour(0.957, 0.635, 0.380));            // #F4A261
@@ -128,7 +128,7 @@ export class Colour {
     static Purple = Object.freeze(new Colour(0.700, 0.400, 0.900));            // #B266E6
     static PurpleRed = Object.freeze(new Colour(0.796, 0.541, 0.655));         // #CB749F
 
-    // Lighter versions of 1970s-style muted colors (12 total)
+    // Lighter versions of 1970s-style muted colours (12 total)
     static RedLight = Object.freeze(new Colour(0.967, 0.588, 0.588));          // #F69696
     static RedOrangeLight = Object.freeze(new Colour(0.988, 0.647, 0.541));    // #FCA586
     static OrangeLight = Object.freeze(new Colour(0.988, 0.706, 0.494));       // #FDB47D
@@ -142,7 +142,7 @@ export class Colour {
     static PurpleLight = Object.freeze(new Colour(0.765, 0.471, 0.965));       // #C378F6
     static PurpleRedLight = Object.freeze(new Colour(0.847, 0.612, 0.718));    // #D89CB7
 
-    // Darker versions of 1970s-style muted colors (12 total)
+    // Darker versions of 1970s-style muted colours (12 total)
     static RedDark = Object.freeze(new Colour(0.753, 0.318, 0.318));           // #C05151
     static RedOrangeDark = Object.freeze(new Colour(0.776, 0.388, 0.294));     // #C6634B
     static OrangeDark = Object.freeze(new Colour(0.800, 0.459, 0.271));        // #CC7545
@@ -156,17 +156,17 @@ export class Colour {
     static PurpleDark = Object.freeze(new Colour(0.494, 0.282, 0.635));        // #7F48A2
     static PurpleRedDark = Object.freeze(new Colour(0.565, 0.388, 0.471));     // #90637A
 
-    // Static instances of 1970s-style muted neutral colors (3 total)
+    // Static instances of 1970s-style muted neutral colours (3 total)
     static White = Object.freeze(new Colour(0.960, 0.925, 0.878));             // #F5ECDF
     static Grey = Object.freeze(new Colour(0.620, 0.588, 0.545));              // #9E968B
     static Black = Object.freeze(new Colour(0.251, 0.239, 0.220));             // #403C38
 
-    // Lighter versions of 1970s-style muted neutral colors
+    // Lighter versions of 1970s-style muted neutral colours
     static WhiteLight = Object.freeze(new Colour(0.980, 0.957, 0.925));         // #FAF3EB
     static GreyLight = Object.freeze(new Colour(0.753, 0.722, 0.678));          // #C0B8AD
     static BlackLight = Object.freeze(new Colour(0.388, 0.369, 0.341));         // #635E57
 
-    // Darker versions of 1970s-style muted neutral colors
+    // Darker versions of 1970s-style muted neutral colours
     static WhiteDark = Object.freeze(new Colour(0.839, 0.812, 0.769));          // #D6CFC4
     static GreyDark = Object.freeze(new Colour(0.486, 0.459, 0.420));           // #7C756B
     static BlackDark = Object.freeze(new Colour(0.176, 0.165, 0.153));          // #2A2927

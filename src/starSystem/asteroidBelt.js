@@ -126,7 +126,7 @@ export class AsteroidBelt {
         this._scratchCorner = new Vector2D();
         /** @type {DOMMatrix} Scratch matrix for transformation calculations. */
         this._scratchMatrix = new DOMMatrix();
-        /** @type {Array<string>} Array of debug colors for visualizing layers. */
+        /** @type {Array<string>} Array of debug colours for visualizing layers. */
         this._debugColors = [
             'red', 'blue', 'green', 'yellow', 'cyan',
             'magenta', 'purple', 'orange', 'pink', 'lime'
@@ -447,7 +447,7 @@ export class AsteroidBelt {
                     outlinePath.closePath();
                 }
 
-                // Draw batched paths with layer color
+                // Draw batched paths with layer colour
                 ctx.fillStyle = this._debugColors[layerIdx % this._debugColors.length];
                 ctx.strokeStyle = this._debugColors[layerIdx % this._debugColors.length];
                 ctx.lineWidth = 2.0;

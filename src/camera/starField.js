@@ -26,7 +26,7 @@ export class StarField {
      * Creates a new StarField instance.
      * @param {number} starsPerCell - Number of stars per grid cell in the starfield.
      * @param {number} gridSize - Size of each grid cell in world coordinates.
-     * @param {number} coloursPerLayer - Number of colors per parallax layer for rendering.
+     * @param {number} coloursPerLayer - Number of colours per parallax layer for rendering.
      * @param {boolean} useWorker - Whether to use a Web Worker for rendering. Falls back to main thread if false or unsupported.
      * @param {number} layers - Number of parallax layers in the starfield.
      */

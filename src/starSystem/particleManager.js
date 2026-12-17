@@ -130,7 +130,7 @@ export class ParticleManager {
             if (t >= 1.0) continue;
 
             if (p.typeIndex === 0.0) {
-                // Spark Line: Draw fading line with color transition
+                // Spark Line: Draw fading line with colour transition
                 if (!camera.isInView(p.position, p.length)) continue;
 
                 // Compute line endpoint (trail backward)

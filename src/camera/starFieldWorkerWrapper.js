@@ -75,7 +75,7 @@ class StarFieldWorkerWrapper {
      * @param {object} data - Initialization data.
      * @param {number} data.starsPerCell - Number of stars per grid cell.
      * @param {number} data.gridSize - Size of each grid cell in world coordinates.
-     * @param {number} data.coloursPerLayer - Number of colors per parallax layer.
+     * @param {number} data.coloursPerLayer - Number of colours per parallax layer.
      * @param {number} data.layers - Number of parallax layers in the starfield.
      * @returns {void}
      */

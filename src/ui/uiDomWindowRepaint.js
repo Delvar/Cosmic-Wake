@@ -97,9 +97,9 @@ export class UiDomWindowRepaint extends UiDomWindow {
         this.dockingContext = dockingContext;
         if (dockingContext && dockingContext.requester) {
             const ship = dockingContext.requester;
-            this.originals.cockpit = ship.colors.cockpit;
-            this.originals.wings = ship.colors.wings;
-            this.originals.hull = ship.colors.hull;
+            this.originals.cockpit = ship.colours.cockpit;
+            this.originals.wings = ship.colours.wings;
+            this.originals.hull = ship.colours.hull;
             this.current.cockpit = this.originals.cockpit;
             this.current.wings = this.originals.wings;
             this.current.hull = this.originals.hull;
@@ -270,9 +270,9 @@ export class UiDomWindowRepaint extends UiDomWindow {
     drawPreview() {
         if (!this.previewShip || !this.previewCamera || !this.previewCtx) return;
         const ship = this.previewShip;
-        if (this.current.cockpit) ship.colors.cockpit = this.current.cockpit;
-        if (this.current.wings) ship.colors.wings = this.current.wings;
-        if (this.current.hull) ship.colors.hull = this.current.hull;
+        if (this.current.cockpit) ship.colours.cockpit = this.current.cockpit;
+        if (this.current.wings) ship.colours.wings = this.current.wings;
+        if (this.current.hull) ship.colours.hull = this.current.hull;
         const ctx = this.previewCtx;
         const w = this.previewFg.width;
         const h = this.previewFg.height;

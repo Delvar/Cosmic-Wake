@@ -499,16 +499,16 @@ export class GameManager {
         /** @type {Vector2D} Scratch vector for away direction for ship B. */
         this._scratchAwayB = new Vector2D(0.0, 0.0);
 
-        // Initialize escort ship with AI pilot and matching colors
+        // Initialize escort ship with AI pilot and matching colours
         //const escort01 = new Interceptor(spawnPlanet.position.x - spawnPlanet.radius * 1.0, spawnPlanet.position.y, this.galaxy[0], this.playerShip.faction);
         const escort01 = new Freighter(spawnPlanet.position.x - spawnPlanet.radius * 1.0, spawnPlanet.position.y, this.galaxy[0], this.playerShip.faction);
         const pilot01 = new OfficerAiPilot(escort01);
         pilot01.setJob(new EscortJob(escort01, pilot01, this.playerShip));
         escort01.setPilot(pilot01);
-        escort01.colors.cockpit = this.playerShip.colors.cockpit;
-        escort01.colors.wings = this.playerShip.colors.wings;
-        escort01.colors.hull = this.playerShip.colors.hull;
-        escort01.trail.color = this.playerShip.trail.color;
+        escort01.colours.cockpit = this.playerShip.colours.cockpit;
+        escort01.colours.wings = this.playerShip.colours.wings;
+        escort01.colours.hull = this.playerShip.colours.hull;
+        escort01.trail.colour = this.playerShip.trail.colour;
         this.galaxy[0].addGameObject(escort01);
         this.playerShip.turretMode = 'Target-only';
 
@@ -777,9 +777,9 @@ export class GameManager {
                     const pilot = new OfficerAiPilot(aiShip);
                     pilot.setJob(new OfficerJob(aiShip, pilot, false));
                     aiShip.setPilot(pilot);
-                    aiShip.colors.wings = Colour.BlueDark;
-                    aiShip.colors.hull = Colour.WhiteLight;
-                    aiShip.trail.color = aiShip.colors.wings.toRGBA(0.5);
+                    aiShip.colours.wings = Colour.BlueDark;
+                    aiShip.colours.hull = Colour.WhiteLight;
+                    aiShip.trail.colour = aiShip.colours.wings.toRGBA(0.5);
                     aiShip.setState('Landed');
                     aiShip.shipScale = 0.0;
                     aiShip.velocity.set(0.0, 0.0);
@@ -805,8 +805,8 @@ export class GameManager {
                         const pilot = new OfficerAiPilot(aiShip);
                         pilot.setJob(new OfficerJob(aiShip, pilot, false));
                         aiShip.setPilot(pilot);
-                        aiShip.colors.wings = Colour.BlueDark;
-                        aiShip.colors.hull = Colour.WhiteLight;
+                        aiShip.colours.wings = Colour.BlueDark;
+                        aiShip.colours.hull = Colour.WhiteLight;
                         officerCount++;
                     } else if (pirateCount < 4.0 && Math.random() < 0.25) {
                         //spawn pirate
@@ -814,8 +814,8 @@ export class GameManager {
                         const pilot = new PirateAiPilot(aiShip);
                         pilot.setJob(new PirateJob(aiShip, pilot, true));
                         aiShip.setPilot(pilot);
-                        aiShip.colors.wings = Colour.RedDark;
-                        aiShip.colors.hull = Colour.GreyDark;
+                        aiShip.colours.wings = Colour.RedDark;
+                        aiShip.colours.hull = Colour.GreyDark;
                         pirateCount++;
                     } else {
                         //spawn civilian
@@ -839,7 +839,7 @@ export class GameManager {
                             }
                         }
                     }
-                    aiShip.trail.color = aiShip.colors.wings.toRGBA(0.5);
+                    aiShip.trail.colour = aiShip.colours.wings.toRGBA(0.5);
                     aiShip.setState('Landed');
                     aiShip.shipScale = 0.0;
                     aiShip.velocity.set(0.0, 0.0);
@@ -864,10 +864,10 @@ export class GameManager {
                             const pilot = new OfficerAiPilot(escortShip);
                             pilot.setJob(new EscortJob(escortShip, pilot, aiShip));
                             escortShip.setPilot(pilot);
-                            escortShip.colors.cockpit = aiShip.colors.cockpit;
-                            escortShip.colors.wings = aiShip.colors.wings;
-                            escortShip.colors.hull = aiShip.colors.hull;
-                            escortShip.trail.color = aiShip.trail.color;
+                            escortShip.colours.cockpit = aiShip.colours.cockpit;
+                            escortShip.colours.wings = aiShip.colours.wings;
+                            escortShip.colours.hull = aiShip.colours.hull;
+                            escortShip.trail.colour = aiShip.trail.colour;
                             escortShip.setState('Landed');
                             escortShip.shipScale = 0.0;
                             escortShip.velocity.set(0.0, 0.0);
@@ -924,9 +924,9 @@ export class GameManager {
         const pilot = new PirateAiPilot(aiShip);
         pilot.setJob(new PirateJob(aiShip, pilot, true));
         aiShip.setPilot(pilot);
-        aiShip.colors.wings = Colour.RedDark;
-        aiShip.colors.hull = Colour.GreyDark;
-        aiShip.trail.color = aiShip.colors.wings.toRGBA(0.5);
+        aiShip.colours.wings = Colour.RedDark;
+        aiShip.colours.hull = Colour.GreyDark;
+        aiShip.trail.colour = aiShip.colours.wings.toRGBA(0.5);
         aiShip.setState('Flying');
         aiShip.velocity.set(0.0, 0.0);
 

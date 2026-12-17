@@ -128,9 +128,9 @@ export class Trail {
      * @param {number} maxAge - Maximum age of a trail point in seconds.
      * @param {number} decayMultiplier - Multiplier for age decay rate.
      * @param {number} startWidth - Initial width of the trail in world units.
-     * @param {string} color - CSS color for the trail fill.
+     * @param {string} colour - CSS colour for the trail fill.
      */
-    constructor(maxAge = 5.0, decayMultiplier = 1.0, startWidth = 2.0, color = 'rgba(255,  255.0,  255.0, 0.5)') {
+    constructor(maxAge = 5.0, decayMultiplier = 1.0, startWidth = 2.0, colour = 'rgba(255,  255.0,  255.0, 0.5)') {
         /** @type {TrailPointPool} Ring buffer for trail points. */
         this.points = new TrailPointPool(20);
         /** @type {number} Starting width of the trail in world units. */
@@ -146,7 +146,7 @@ export class Trail {
         /** @type {number} Threshold for lateral movement to add a point. */
         this.lateralThreshold = 2.0;
         /** @type {string} Color of the trail fill. */
-        this.color = color;
+        this.colour = colour;
         /** @type {boolean} Should we draw debug visuals? */
         this.debug = true;
 
@@ -343,7 +343,7 @@ export class Trail {
 
         const startWidthInScreen = camera.worldToSize(this.startWidth * shipScale);
         ctx.save();
-        ctx.fillStyle = this.color;
+        ctx.fillStyle = this.colour;
         ctx.beginPath();
         let lastPoint = this.points.count;
         let previousIdx = -1; // Store the previous point's index

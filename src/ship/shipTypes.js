@@ -95,7 +95,7 @@ export class Flivver extends Ship {
      */
     drawShip(ctx, _camera) {
         // Draw the hull
-        ctx.fillStyle = this.colors.hull.toRGB();
+        ctx.fillStyle = this.colours.hull.toRGB();
         ctx.beginPath();
         ctx.moveTo(3.00, -6.00);
         ctx.lineTo(4.00, -5.00);
@@ -160,7 +160,7 @@ export class Flivver extends Ship {
         ctx.stroke();
 
         // Draw the wings and fins
-        ctx.fillStyle = this.colors.wings.toRGB();
+        ctx.fillStyle = this.colours.wings.toRGB();
         ctx.beginPath();
         ctx.moveTo(8.00, 5.00);
         ctx.lineTo(18.00, 13.00);
@@ -272,7 +272,7 @@ export class Shuttle extends Ship {
      */
     drawShip(ctx, _camera) {
         // Draw the hull
-        ctx.fillStyle = this.colors.hull.toRGB();
+        ctx.fillStyle = this.colours.hull.toRGB();
         ctx.beginPath();
         ctx.moveTo(0.00, 12.50);
         ctx.lineTo(4.00, 12.50);
@@ -309,7 +309,7 @@ export class Shuttle extends Ship {
         ctx.stroke();
 
         // Draw the wings and fins
-        ctx.fillStyle = this.colors.wings.toRGB();
+        ctx.fillStyle = this.colours.wings.toRGB();
         ctx.beginPath();
         ctx.moveTo(3.00, -9.50);
         ctx.lineTo(4.00, -7.50);
@@ -429,7 +429,7 @@ export class HeavyShuttle extends Ship {
      */
     drawShip(ctx, _camera) {
         // Draw the hull
-        ctx.fillStyle = this.colors.hull.toRGB();
+        ctx.fillStyle = this.colours.hull.toRGB();
         ctx.beginPath();
         ctx.moveTo(0.00, 16.00);
         ctx.lineTo(4.00, 16.00);
@@ -471,7 +471,7 @@ export class HeavyShuttle extends Ship {
         ctx.stroke();
 
         // Draw the wings and fins
-        ctx.fillStyle = this.colors.wings.toRGB();
+        ctx.fillStyle = this.colours.wings.toRGB();
         ctx.beginPath();
         ctx.moveTo(4.00, -11.00);
         ctx.lineTo(5.00, -9.00);
@@ -589,7 +589,7 @@ export class StarBarge extends Ship {
      */
     drawShip(ctx, _camera) {
         // Draw the hull
-        ctx.fillStyle = this.colors.hull.toRGB();
+        ctx.fillStyle = this.colours.hull.toRGB();
         ctx.beginPath();
         ctx.moveTo(-3.00, -9.00);
         ctx.lineTo(3.00, -9.00);
@@ -699,7 +699,7 @@ export class StarBarge extends Ship {
         ctx.stroke();
 
         // Draw the wings and fins
-        ctx.fillStyle = this.colors.wings.toRGB();
+        ctx.fillStyle = this.colours.wings.toRGB();
         ctx.beginPath();
         ctx.moveTo(13.00, 3.00);
         ctx.lineTo(16.00, 9.00);
@@ -812,7 +812,7 @@ export class Freighter extends Ship {
      */
     drawShip(ctx, _camera) {
         // Draw the hull
-        ctx.fillStyle = this.colors.hull.toRGB();
+        ctx.fillStyle = this.colours.hull.toRGB();
         ctx.beginPath();
         ctx.moveTo(-3.00, -51.00);
         ctx.lineTo(3.00, -51.00);
@@ -1046,7 +1046,7 @@ export class Freighter extends Ship {
         ctx.stroke();
 
         // Draw the wings and fins
-        ctx.fillStyle = this.colors.wings.toRGB();
+        ctx.fillStyle = this.colours.wings.toRGB();
         ctx.beginPath();
         ctx.moveTo(4.00, -59.00);
         ctx.lineTo(7.00, -56.00);
@@ -1355,7 +1355,7 @@ export class Arrow extends Ship {
      */
     drawShip(ctx, _camera) {
         // Draw the hull
-        ctx.fillStyle = this.colors.hull.toRGB();
+        ctx.fillStyle = this.colours.hull.toRGB();
         ctx.beginPath();
         ctx.moveTo(3.00, 9.50);
         ctx.lineTo(4.00, 8.50);
@@ -1398,7 +1398,7 @@ export class Arrow extends Ship {
         ctx.stroke();
 
         // Draw the wings and fins
-        ctx.fillStyle = this.colors.wings.toRGB();
+        ctx.fillStyle = this.colours.wings.toRGB();
         ctx.beginPath();
         ctx.moveTo(2.00, -3.50);
         ctx.lineTo(5.00, -1.50);
@@ -1522,7 +1522,7 @@ export class Boxwing extends Ship {
      */
     drawShip(ctx, _camera) {
         // Draw the hull
-        ctx.fillStyle = this.colors.hull.toRGB();
+        ctx.fillStyle = this.colours.hull.toRGB();
         ctx.beginPath();
         ctx.moveTo(-3.00, -7.75);
         ctx.lineTo(3.00, -7.75);
@@ -1564,7 +1564,7 @@ export class Boxwing extends Ship {
         ctx.stroke();
 
         // Draw the wings and fins
-        ctx.fillStyle = this.colors.wings.toRGB();
+        ctx.fillStyle = this.colours.wings.toRGB();
         ctx.beginPath();
         ctx.moveTo(4.00, -2.75);
         ctx.lineTo(7.00, -4.75);
@@ -1695,7 +1695,7 @@ export class Interceptor extends Ship {
      */
     drawShip(ctx, _camera) {
         // Draw the hull
-        ctx.fillStyle = this.colors.hull.toRGB();
+        ctx.fillStyle = this.colours.hull.toRGB();
         ctx.beginPath();
         ctx.moveTo(0.00, -27.50);
         ctx.lineTo(2.00, -24.50);
@@ -1726,7 +1726,7 @@ export class Interceptor extends Ship {
         ctx.stroke();
 
         // Draw the wings and fins
-        ctx.fillStyle = this.colors.wings.toRGB();
+        ctx.fillStyle = this.colours.wings.toRGB();
         ctx.beginPath();
         ctx.moveTo(2.00, -24.50);
         ctx.lineTo(14.00, 14.50);
@@ -1860,7 +1860,7 @@ export class Fighter extends Ship {
      */
     drawShip(ctx, _camera) {
         // Draw the hull
-        ctx.fillStyle = this.colors.hull.toRGB();
+        ctx.fillStyle = this.colours.hull.toRGB();
         ctx.beginPath();
         ctx.moveTo(-0.50, -12.63);
         ctx.lineTo(0.50, -12.63);
@@ -1937,7 +1937,7 @@ export class Fighter extends Ship {
         ctx.stroke();
 
         // Draw the wings and fins
-        ctx.fillStyle = this.colors.wings.toRGB();
+        ctx.fillStyle = this.colours.wings.toRGB();
         ctx.beginPath();
         ctx.moveTo(3.00, -12.88);
         ctx.lineTo(3.75, -10.88);

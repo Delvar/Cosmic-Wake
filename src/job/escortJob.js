@@ -51,14 +51,14 @@ export class EscortJob extends Job {
             this.state = 'Failed';
         }
         if (this.ship.state === 'Landed') {
-            if (this.ship.colors.wings !== this.target.colors.wings) {
-                this.ship.colors.wings = this.target.colors.wings;
+            if (this.ship.colours.wings !== this.target.colours.wings) {
+                this.ship.colours.wings = this.target.colours.wings;
             }
-            if (this.ship.colors.hull !== this.target.colors.hull) {
-                this.ship.colors.hull = this.target.colors.hull;
+            if (this.ship.colours.hull !== this.target.colours.hull) {
+                this.ship.colours.hull = this.target.colours.hull;
             }
-            if (this.ship.trail.color !== this.target.trail.color) {
-                this.ship.trail.color = this.target.trail.color;
+            if (this.ship.trail.colour !== this.target.trail.colour) {
+                this.ship.trail.colour = this.target.trail.colour;
             }
         }
     }

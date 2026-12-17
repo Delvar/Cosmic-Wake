@@ -33,6 +33,9 @@ export class Colour {
         if (new.target === Colour) Object.seal(this);
     }
 
+    /** @type {Array<{name: string, colour: Colour}> | null} */
+    static #PAINTABLE = null;
+
     /**
      * Sets the components of this Colour.
      * @param {number} r - The red component (0.0 to  1.0).
@@ -173,4 +176,20 @@ export class Colour {
     static Neutral = Colour.Orange;
     static Hostile = Colour.Red;
     static Disabled = Colour.Grey;
+
+    static getPaintableColours() {
+        if (!Colour.#PAINTABLE) {
+            const aliases = new Set(['Allied', 'Neutral', 'Hostile', 'Disabled']);
+            const list = [];
+            for (const key of Object.getOwnPropertyNames(Colour)) {
+                if (aliases.has(key)) continue;
+                const value = /** @type {any} */ (Colour)[key];
+                if (value instanceof Colour) {
+                    list.push({ name: key, colour: value });
+                }
+            }
+            Colour.#PAINTABLE = /** @type {any} */ (Object.freeze(list));
+        }
+        return Colour.#PAINTABLE;
+    }
 }

@@ -2,7 +2,7 @@
 
 This folder helps developers and AI agents understand the app before changing code.
 
-Open the row that matches the change. Read that module page, then the files. Do not read the whole atlas first.
+Read any atlas page or source file at any time when needed for the change. Start with the matching row, then read its module page and named files. If coverage is missing or insufficient, go directly to the code.
 
 | Change | Open |
 | --- | --- |
@@ -49,3 +49,7 @@ This file defines project-specific JavaScript, JSDoc, import, naming, state mach
 ## Project planning
 
 Agent work is tracked under `tasks/` with the `msg-task-*` skills. Read `project-planning.md` before adding or updating a task. Do not keep a second backlog in the atlas.
+
+## Suggesting atlas improvements
+
+If a page is stale, missing coverage, or ambiguous, edit it or add a note in the relevant task. Use the code as the source of truth when docs and source disagree.

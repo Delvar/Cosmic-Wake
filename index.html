@@ -506,6 +506,26 @@
             border-bottom-right-radius: var(--inner-radius);
         }
 
+        #repaint-ui button {
+            padding: 6px 12px;
+            background: var(--colour-red-dark);
+            border: none;
+            cursor: pointer;
+            flex: 1;
+            color: white;
+        }
+
+        #repaint-ui_picker div {
+            width: 24px;
+            height: 24px;
+            border: 1px solid white;
+            cursor: pointer;
+        }
+
+        #repaint-ui_preview {
+            image-rendering: crisp-edges;
+        }
+
         /* =========================== */
         /*  STATS GRID                 */
         /* =========================== */
@@ -907,6 +927,7 @@
                         <button id="docking-ui_takeoff"><span class="icon">🚀︎</span> Take Off</button>
                         <button id="docking-ui_undock"><span class="icon">🚀︎</span> Undock</button>
                         <button id="docking-ui_repair"><span class="icon">🛠︎</span> Repair Hull</button>
+                        <button id="docking-ui_repaint"><span class="icon">🎨︎</span> Repaint Ship</button>
                         <button id="docking-ui_start-mining"><span class="icon">⛏︎</span> Start Mining</button>
                         <button id="docking-ui_stop-mining"><span class="icon">⛏︎</span> Stop Mining</button>
                         <button id="docking-ui_capture"><span class="icon">⚔︎</span> Capture Ship</button>
@@ -918,6 +939,53 @@
         <div class="ui-window-title-bar">
             <div class="ui-window-title-left-wing"></div>
             <div class="ui-window-title-text">DOCKING</div>
+            <div class="ui-window-title-right-wing"></div>
+        </div>
+    </div>
+
+    <div id="repaint-ui" draggable="true" class="ui-window tint-neutral hidden" style="width: 320px; height: fit-content; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+        <div class="ui-layer ui-layer-2 ui-glow">
+            <div class="ui-layer ui-layer-1">
+                <div class="ui-layer ui-layer-0">
+                    <div style="padding: 8px;">
+                        <div style="display: flex; width: 520px; gap: 16px; margin-bottom: 12px;">
+                            <div style="flex: 1;">
+                                <div style="display: flex; align-items: center; margin-bottom: 6px;">
+                                    <span style="width: 80px;">Cockpit</span>
+                                    <span id="repaint-ui_cockpit-name" style="flex: 1; font-size: 12px;" title=""></span>
+                                    <div id="repaint-ui_cockpit-box" style="width: 40px; height: 20px; border: 1px solid white; cursor: pointer;" title=""></div>
+                                </div>
+                                <div style="display: flex; align-items: center; margin-bottom: 6px;">
+                                    <span style="width: 80px;">Wings</span>
+                                    <span id="repaint-ui_wings-name" style="flex: 1; font-size: 12px;" title=""></span>
+                                    <div id="repaint-ui_wings-box" style="width: 40px; height: 20px; border: 1px solid white; cursor: pointer;" title=""></div>
+                                </div>
+                                <div style="display: flex; align-items: center; margin-bottom: 12px;">
+                                    <span style="width: 80px;">Hull</span>
+                                    <span id="repaint-ui_hull-name" style="flex: 1; font-size: 12px;" title=""></span>
+                                    <div id="repaint-ui_hull-box" style="width: 40px; height: 20px; border: 1px solid white; cursor: pointer;" title=""></div>
+                                </div>
+                                <div id="repaint-ui_picker" style="display: flex; flex-wrap: wrap; gap: 4px; border: 1px solid #555; padding: 4px;"></div>
+                            </div>
+                            <div style="position: relative; width: 226px; height: 226px; border: 1px solid #555; background: #111; margin: auto;">
+                                <canvas id="repaint-ui_preview-bg" width="226" height="226" style="position: absolute; left: 0; top: 0;"></canvas>
+                                <canvas id="repaint-ui_preview-fg" width="226" height="226" style="position: absolute; left: 0; top: 0;"></canvas>
+                                <canvas id="repaint-ui_preview-hud" width="226" height="226" style="position: absolute; left: 0; top: 0;"></canvas>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 6px;">
+                            <button id="repaint-ui_random">Random</button>
+                            <button id="repaint-ui_revert">Revert</button>
+                            <button id="repaint-ui_save">Save</button>
+                            <button id="repaint-ui_cancel">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="ui-window-title-bar">
+            <div class="ui-window-title-left-wing"></div>
+            <div class="ui-window-title-text">REPAINT</div>
             <div class="ui-window-title-right-wing"></div>
         </div>
     </div>

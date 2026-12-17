@@ -84,3 +84,5 @@ When editing the ship module:
 - Would a smaller dedicated `Cargo` helper improve storage and transfer logic?
 - Is the current `DockingContext` separation sufficient, or should landing and boarding be split further?
 - Should ship visual configuration (`featurePoints`, `trail`) be moved to a separate ship-type factory module?
+
+Repaint uses `DockingContext.repaintRequested` flag (set by docking UI button) and `Ship.setColours` / `getColour` (reference assignment of immutable `Colour` statics only, no allocations). The flag is cleared by the repaint dialog on close or by `updateDockingUI` when the viewed ship changes.

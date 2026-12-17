@@ -27,6 +27,7 @@ import { CommodityType } from '/src/core/commodity.js';
 import { UiDomWindowLog } from '../ui/uiDomWindowLog.js';
 import { CivilianAiPilot } from '/src/pilot/civilianAiPilot.js';
 import { UiDomWindowDocking } from '../ui/uiDomWindowDocking.js';
+import { UiDomWindowRepaint } from '../ui/uiDomWindowRepaint.js';
 import { UiDomWindowTarget } from '/src/ui/uiDomWindowTarget.js';
 import { UiDomWindowStats } from '/src/ui/uiDomWindowStats.js';
 
@@ -423,6 +424,12 @@ export class GameManager {
             this.uiDomWindowDocking = new UiDomWindowDocking(dockingUI);
         }
 
+        const repaintUI = document.getElementById('repaint-ui');
+        if (repaintUI) {
+            /** @type {UiDomWindowRepaint} The controller for ship repaint dialog. */
+            this.uiDomWindowRepaint = new UiDomWindowRepaint(repaintUI);
+        }
+
         const targetUi = document.getElementById('target-ui');
         if (targetUi) {
             /** @type {UiDomWindowTarget} Initialize UiDomWindowTarget for handling target window resizing */
@@ -614,9 +621,18 @@ export class GameManager {
                 this.uiDomWindowDocking.show();
             }
             this.uiDomWindowDocking.update();
+            if (this.cameraTarget.dockingContext && this.cameraTarget.dockingContext.repaintRequested && this.uiDomWindowRepaint) {
+                if (this.uiDomWindowRepaint.element.classList.contains('hidden')) {
+                    this.uiDomWindowRepaint.setDockingContext(this.cameraTarget.dockingContext);
+                    this.uiDomWindowRepaint.show();
+                }
+            }
         } else {
             if (!this.uiDomWindowDocking.isHidden) {
                 this.uiDomWindowDocking.hide();
+            }
+            if (this.uiDomWindowRepaint && !this.uiDomWindowRepaint.element.classList.contains('hidden')) {
+                this.uiDomWindowRepaint.hide();
             }
         }
     }

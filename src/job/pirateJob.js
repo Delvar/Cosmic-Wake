@@ -66,7 +66,7 @@ export class PirateJob extends Job {
     updateStarting(_deltaTime, _gameManager) {
         if (this.ship.state === 'Landed') {
             if (!this.ship.dockingContext) {
-                throw new TypeError('dockingContext is missing on Landed ship', {cause: this});
+                throw new TypeError('dockingContext is missing on Landed ship');
             }
             this.debugLog(() => console.log(`${this.constructor.name}: Initial start, initiating takeoff`));
             this.ship.dockingContext.takeOff();

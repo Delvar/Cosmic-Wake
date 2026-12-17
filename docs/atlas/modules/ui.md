@@ -50,3 +50,21 @@ This module is responsible for:
 - Avoid resizing pinned windows in ways that violate pin constraints; handles are hidden accordingly.
 - Avoid hardcoding element IDs; use constructor parameters for flexibility.
 - When overriding resize callbacks, ensure compatibility with pinning states.
+
+### Adding a new button to `UiDomWindowDocking`
+
+When adding a new action button (e.g. `transferCommand`):
+
+1. **HTML** — Add the button in `index.html` inside the docking window using the naming convention `docking-ui_<kebab-name>` (example: `docking-ui_transfer-command`).
+2. **Constructor** (`UiDomWindowDocking`):
+   - Query the element with `document.getElementById('docking-ui_...')`.
+   - Add it to the initial null check (`if (!... || !newButton)`).
+   - Add it to the `instanceof HTMLButtonElement` validation block.
+   - Store it as a class property (e.g. `this.transferCommandButton = transferCommandButton;`).
+3. **State tracking** — Add the corresponding state to the `_lastDisplayed` object type and initialisation (e.g. `transferCommandButtonState`).
+4. **Reset logic** (`setDockingContext`) — Reset the new state to `null` when the context changes.
+5. **Update logic** (`update`) — Add a diffed block that calls `_setButtonState(this.transferCommandButton, state)` using the same pattern as existing buttons.
+6. **Click handler** — Wire the click in the constructor (or a dedicated method) to call the appropriate method on `this.dockingContext` (e.g. `this.dockingContext.transferCommand()`).
+7. **Documentation** — Update the JSDoc on the property and the atlas page if the button introduces new behaviour.
+
+Always follow the existing diffing pattern to avoid unnecessary DOM writes.

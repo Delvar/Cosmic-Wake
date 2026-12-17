@@ -30,12 +30,13 @@ export class UiDomWindowDocking extends UiDomWindow {
         const takeoffButton = document.getElementById('docking-ui_takeoff');
         const undockButton = document.getElementById('docking-ui_undock');
         const repairButton = document.getElementById('docking-ui_repair');
+        const repaintButton = document.getElementById('docking-ui_repaint');
         const startMiningButton = document.getElementById('docking-ui_start-mining');
         const stopMiningButton = document.getElementById('docking-ui_stop-mining');
         const captureButton = document.getElementById('docking-ui_capture');
         const transferCommandButton = document.getElementById('docking-ui_transfer-command');
 
-        if (!dockingName || !takeoffButton || !undockButton || !repairButton || !startMiningButton || !stopMiningButton || !captureButton) {
+        if (!dockingName || !takeoffButton || !undockButton || !repairButton || !repaintButton || !startMiningButton || !stopMiningButton || !captureButton) {
             throw new TypeError('Missing required element!');
         }
 
@@ -47,6 +48,7 @@ export class UiDomWindowDocking extends UiDomWindow {
             !(takeoffButton instanceof HTMLButtonElement) ||
             !(undockButton instanceof HTMLButtonElement) ||
             !(repairButton instanceof HTMLButtonElement) ||
+            !(repaintButton instanceof HTMLButtonElement) ||
             !(startMiningButton instanceof HTMLButtonElement) ||
             !(stopMiningButton instanceof HTMLButtonElement) ||
             !(captureButton instanceof HTMLButtonElement) ||
@@ -63,6 +65,8 @@ export class UiDomWindowDocking extends UiDomWindow {
         this.undockButton = undockButton;
         /** @type {HTMLButtonElement} The repair hull button. */
         this.repairButton = repairButton;
+        /** @type {HTMLButtonElement} The repaint button. */
+        this.repaintButton = repaintButton;
         /** @type {HTMLButtonElement} The start mining button. */
         this.startMiningButton = startMiningButton;
         /** @type {HTMLButtonElement} The stop mining button. */
@@ -74,12 +78,13 @@ export class UiDomWindowDocking extends UiDomWindow {
         /** @type {DockingContext|null} The current docking context. */
         this.dockingContext = null;
 
-        /** @type {{landedObjectName: string|null, takeOffButtonState: string|null, undockButtonState: string|null, repairButtonState: string|null, miningStartButtonState: string|null, miningStopButtonState: string|null, captureButtonState: string|null, transferCommandButtonState: string|null}} The last displayed values to avoid unnecessary DOM updates. */
+        /** @type {{landedObjectName: string|null, takeOffButtonState: string|null, undockButtonState: string|null, repairButtonState: string|null, repaintButtonState: string|null, miningStartButtonState: string|null, miningStopButtonState: string|null, captureButtonState: string|null, transferCommandButtonState: string|null}} The last displayed values to avoid unnecessary DOM updates. */
         this._lastDisplayed = {
             landedObjectName: null,
             takeOffButtonState: ButtonState.HIDDEN,
             undockButtonState: ButtonState.HIDDEN,
             repairButtonState: ButtonState.HIDDEN,
+            repaintButtonState: ButtonState.HIDDEN,
             miningStartButtonState: ButtonState.HIDDEN,
             miningStopButtonState: ButtonState.HIDDEN,
             captureButtonState: ButtonState.HIDDEN,
@@ -90,6 +95,7 @@ export class UiDomWindowDocking extends UiDomWindow {
         this.takeoffButton.onclick = this.onTakeOff.bind(this);
         this.undockButton.onclick = this.onTakeOff.bind(this);
         this.repairButton.onclick = this.onRepair.bind(this);
+        this.repaintButton.onclick = this.onRepaint.bind(this);
         this.startMiningButton.onclick = this.onStartMining.bind(this);
         this.stopMiningButton.onclick = this.onStopMining.bind(this);
         this.captureButton.onclick = this.onCapture.bind(this);
@@ -108,6 +114,7 @@ export class UiDomWindowDocking extends UiDomWindow {
         this._lastDisplayed.landedObjectName = null;
         this._lastDisplayed.takeOffButtonState = null;
         this._lastDisplayed.repairButtonState = null;
+        this._lastDisplayed.repaintButtonState = null;
         this._lastDisplayed.miningStartButtonState = null;
         this._lastDisplayed.miningStopButtonState = null;
         this._lastDisplayed.captureButtonState = null;
@@ -188,6 +195,12 @@ export class UiDomWindowDocking extends UiDomWindow {
             this._lastDisplayed.repairButtonState = repairButtonState;
         }
 
+        const repaintButtonState = this.dockingContext.hasRepaintAction ? ButtonState.ACTIVE : ButtonState.HIDDEN;
+        if (repaintButtonState !== this._lastDisplayed.repaintButtonState) {
+            this._setButtonState(this.repaintButton, repaintButtonState);
+            this._lastDisplayed.repaintButtonState = repaintButtonState;
+        }
+
         if (!this.dockingContext.hasMiningAction) {
             const miningStartButtonState = ButtonState.HIDDEN;
             if (this._lastDisplayed.miningStartButtonState !== miningStartButtonState) {
@@ -234,6 +247,16 @@ export class UiDomWindowDocking extends UiDomWindow {
             this.dockingContext.repairHull();
             // Update UI after repair to hide the button
             this.update();
+        }
+    }
+
+    /**
+     * Handles the repaint button click by setting the repaintRequested flag on the docking context.
+     * @returns {void}
+     */
+    onRepaint() {
+        if (this.dockingContext) {
+            this.dockingContext.repaintRequested = true;
         }
     }
 

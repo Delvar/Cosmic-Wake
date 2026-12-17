@@ -47,6 +47,8 @@ export class DockingContext {
         this.hasMiningAction = false;
         this.hasCaptureAction = false;
         this.hasTransferCommandAction = false;
+        this.hasRepaintAction = false;
+        this.repaintRequested = false;
 
         this.recalculateActions();
     }
@@ -66,6 +68,7 @@ export class DockingContext {
         this.hasTakeOffAction = !targetIsShip;
         this.hasUndockAction = targetIsShip;
         this.hasRepairAction = target instanceof CelestialBody;
+        this.hasRepaintAction = target instanceof CelestialBody;
         this.hasMiningAction = target instanceof Asteroid;
         this.hasCaptureAction = targetIsShip && target.state === 'Disabled';
 

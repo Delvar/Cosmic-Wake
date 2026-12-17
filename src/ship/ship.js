@@ -664,6 +664,28 @@ export class Ship extends GameObject {
     }
 
     /**
+     * @param {'cockpit'|'wings'|'hull'} component - The colour component.
+     * @returns {Colour} The colour ref.
+     */
+    getColour(component) {
+        return this.colors[component];
+    }
+
+    /**
+     * @param {{cockpit: Colour, wings: Colour, hull: Colour}} c - The colours to apply.
+     * @returns {void}
+     */
+    setColours(c) {
+        const oldWings = this.colors.wings;
+        this.colors.cockpit = c.cockpit;
+        this.colors.wings = c.wings;
+        this.colors.hull = c.hull;
+        if (oldWings !== c.wings) {
+            this.trail = new Trail(2, 1.0, 3.0, this.colors.wings.toRGBA(0.5));
+        }
+    }
+
+    /**
      * Sets the pilot for this ship.
      * @param {Pilot} pilot - The pilot to control the ship.
      * @returns {void}
@@ -839,18 +861,6 @@ export class Ship extends GameObject {
         if (targetShip.position.distanceTo(this.position) > targetShip.radius) return false;
         return true;
     }
-    /*
-     * Requests docking with targetShip, creating pending DockingContext and starting autopilot.
-     * param {Ship} targetShip - Target to dock with.
-     *  returns {boolean} True if request created.
-     */
-    // requestDock(targetShip) {
-    //     if (!targetShip || !(targetShip instanceof Ship)) return false;
-    //     if (this.dockingContext) return false;
-    //     this.createDockingContext(targetShip, 'pending');
-    //     // TODO: start appropriate autopilot (reuse board or new mutual)
-    //     return true;
-    // }
 
     /**
      * Initiates landing on a target, setting up animation and state.

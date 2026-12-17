@@ -260,6 +260,8 @@ export class Ship extends GameObject {
         this._scratchExplosionPos = new Vector2D(0.0, 0.0);
         /** @type {Vector2D} Temporary vector for explosion force. */
         this._scratchForce = new Vector2D(0.0, 0.0);
+        /** @type {Colour} Temporary colour for cockpit. */
+        this._scratchCockpitColour = new Colour(0.0, 0.0, 0.0);
 
         /**
          * Seals this instance if directly instantiated (`new Shield()`),
@@ -635,10 +637,8 @@ export class Ship extends GameObject {
      * @returns {Colour} A blue-tinted colour object.
      */
     generateRandomWindowColour() {
-        const r = randomBetween(0.5, 0.8);
-        const g = randomBetween(0.5, 0.8);
-        const b = randomBetween(0.9, 1.0);
-        return new Colour(r, g, b);
+        const colours = [Colour.GreenBlue, Colour.Blue, Colour.BluePurple, Colour.GreenBlueLight, Colour.BlueLight, Colour.BluePurpleLight, Colour.GreenBlueDark, Colour.BlueDark, Colour.BluePurpleDark];
+        return colours[Math.floor(Math.random() * colours.length)];
     }
 
     /**
@@ -2089,6 +2089,7 @@ export class Ship extends GameObject {
         // Draw the cockpit
         ctx.save();
         let brightness = 1.0;
+        /** @type {Colour} */
         let colour;
 
         if (this.state === 'Disabled') {
@@ -2097,16 +2098,12 @@ export class Ship extends GameObject {
             brightness = Math.abs(Math.sin(this.age * 13.0) * Math.cos(this.age * 7.0));
             brightness = (brightness *= blink) > 0.50 ? 1 : brightness;
             brightness *= blink;
-            colour = this.colours.cockpit.clone();
             const multiplier = 0.2 + brightness * 0.8;
-            colour.r *= multiplier;
-            colour.g *= multiplier;
-            colour.b *= multiplier;
+            this._scratchCockpitColour.set(this.colours.cockpit.r * multiplier, this.colours.cockpit.g * multiplier, this.colours.cockpit.b * multiplier);
+            colour = this._scratchCockpitColour;
         } else if (this.state === 'Exploding') {
-            colour = this.colours.cockpit.clone();
-            colour.r *= 0.2;
-            colour.g *= 0.2;
-            colour.b *= 0.2;
+            this._scratchCockpitColour.set(this.colours.cockpit.r * 0.2, this.colours.cockpit.g * 0.2, this.colours.cockpit.b * 0.2);
+            colour = this._scratchCockpitColour;
         } else {
             colour = this.colours.cockpit;
         }

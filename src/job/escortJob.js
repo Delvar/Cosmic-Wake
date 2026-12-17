@@ -2,6 +2,7 @@
 
 import { AttackAutopilot } from '/src/autopilot/attackAutopilot.js';
 import { EscortAutopilot } from '/src/autopilot/escortAutopilot.js';
+import { Faction } from '/src/core/faction.js';
 import { GameManager } from '/src/core/game.js';
 import { isValidTarget } from '/src/core/gameObject.js';
 import { Job } from '/src/job/job.js';
@@ -36,6 +37,20 @@ export class EscortJob extends Job {
     }
 
     /**
+     * Transfers this job to a new ship.
+     * @param {Ship} newShip - The new ship.
+     * @returns {void}
+     */
+    transferToShip(newShip) {
+        if (this.ship === newShip) return;
+        //FIXME: need a better way to detect this change and swap over.
+        if (this.target === newShip) {
+            this.target = this.ship;
+        }
+        super.transferToShip(newShip);
+    }
+
+    /**
      * Updates the job's behavior by delegating to the current state handler.
      * @param {number} deltaTime - Time elapsed since last update (seconds).
      * @param {GameManager} gameManager - The game manager instance for context.
@@ -51,6 +66,9 @@ export class EscortJob extends Job {
             this.state = 'Failed';
         }
         if (this.ship.state === 'Landed') {
+            if (this.ship.colours.cockpit !== this.target.colours.cockpit) {
+                this.ship.colours.cockpit = this.target.colours.cockpit;
+            }
             if (this.ship.colours.wings !== this.target.colours.wings) {
                 this.ship.colours.wings = this.target.colours.wings;
             }

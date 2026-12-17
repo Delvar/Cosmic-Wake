@@ -56,6 +56,7 @@ export class EscortAutopilot extends Autopilot {
      */
     transferToShip(newShip) {
         if (this.ship === newShip) return;
+        //FIXME: need a better way to detect this change and swap over.
         if (this.target === newShip) {
             this.target = this.ship;
         }

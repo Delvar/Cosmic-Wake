@@ -233,7 +233,7 @@ export class UiDomWindowRepaint extends UiDomWindow {
      */
     onSave() {
         if (this.dockingContext && this.dockingContext.requester) {
-            this.dockingContext.requester.setColours(/** @type {any} */(this.current));
+            this.dockingContext.requester.setColours(/** @type {{cockpit: Colour, wings: Colour, hull: Colour}} */(this.current));
         }
         if (this.dockingContext) {
             this.dockingContext.repaintRequested = false;

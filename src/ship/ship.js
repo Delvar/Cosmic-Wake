@@ -672,16 +672,19 @@ export class Ship extends GameObject {
     }
 
     /**
-     * @param {{cockpit: Colour, wings: Colour, hull: Colour}} c - The colours to apply.
+     * @param {{cockpit: Colour, wings: Colour, hull: Colour}} newColours - The colours to apply.
      * @returns {void}
      */
-    setColours(c) {
-        const oldWings = this.colours.wings;
-        this.colours.cockpit = c.cockpit;
-        this.colours.wings = c.wings;
-        this.colours.hull = c.hull;
-        if (oldWings !== c.wings) {
-            this.trail = new Trail(2, 1.0, 3.0, this.colours.wings.toRGBA(0.5));
+    setColours(newColours) {
+        if (this.colours.cockpit !== newColours.cockpit) {
+            this.colours.cockpit = newColours.cockpit;
+        }
+        if (this.colours.hull !== newColours.hull) {
+            this.colours.hull = newColours.hull;
+        }
+        if (this.colours.wings !== newColours.wings) {
+            this.colours.wings = newColours.wings;
+            this.trail.colour = this.colours.wings.toRGBA(0.5);
         }
     }
 

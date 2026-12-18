@@ -662,10 +662,11 @@
             }
 
             --layer:0;
-            --segment-width: var(--row-height);
-            --gap: 5px;
-            --segment-step: calc(var(--segment-width) + var(--gap));
-            --segment-step-pct: calc((var(--segment-width) + var(--gap)) / 100cqi * 100%);
+            --bar-width: 100cqi;
+            --min-segment: var(--row-height);
+            --segment-gap: 2px;
+            --max-segments: calc(round(down, (var(--bar-width) + var(--segment-gap)) / (var(--min-segment) + var(--segment-gap))));
+            --segment-width: calc((var(--bar-width) - (var(--max-segments) - 1) * var(--segment-gap)) / var(--max-segments));
         }
 
         .ui-stats-grid-bar-row>div:nth-of-type(3) {
@@ -681,14 +682,16 @@
         .ui-stats-grid-bar-bar {
             height: 100%;
             background: var(--color);
-            width: calc(round(var(--percent) * 1%, var(--segment-step-pct)));
+            /* Figure out how many segments are lit */
+            --filled-segments: round(var(--percent) / 100 * var(--max-segments));
+            /* Calculate the width of segments and gaps, drop a gap off the end*/
+            width: calc(var(--filled-segments) * var(--segment-width) + (var(--filled-segments) - 1) * var(--segment-gap));
             /* Segment mask */
             mask-image: repeating-linear-gradient(to right,
-                    #000 0,
-                    #000 var(--segment-width),
+                    #000000 0,
+                    #000000 var(--segment-width),
                     transparent var(--segment-width),
-                    transparent calc(var(--segment-width) + var(--gap)));
-            mask-size: calc(var(--segment-width) + var(--gap)) 100%;
+                    transparent calc(var(--segment-width) + var(--segment-gap)));
             /* Shadow will not show due to parent overflow: hidden :(*/
             /* box-shadow: 0 0 var(--row-height) color-mix(var(--color, red) 90%, transparent); */
         }

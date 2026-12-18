@@ -2,7 +2,6 @@
 
 import { AttackAutopilot } from '/src/autopilot/attackAutopilot.js';
 import { EscortAutopilot } from '/src/autopilot/escortAutopilot.js';
-import { Faction } from '/src/core/faction.js';
 import { GameManager } from '/src/core/game.js';
 import { isValidTarget } from '/src/core/gameObject.js';
 import { Job } from '/src/job/job.js';

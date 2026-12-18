@@ -1150,7 +1150,7 @@ export class Ship extends GameObject {
 
         //if protection time is active or a Player take no hull damage
         //FIXME: remove player protection
-        if (this.pilot instanceof PlayerPilot || this.protectionTime > 0.0) {
+        if (this.pilot instanceof PlayerPilot || (this.protectionTime > 0.0 && this !== source)) {
             excessDamage = 0.0;
         }
 

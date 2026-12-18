@@ -177,7 +177,23 @@ export class OfficerJob extends Job {
      * @returns {void}
      */
     updateBoarded(_deltaTime, _gameManager) {
-        this.state = 'Hunting';
+        const dockingContext = this.ship.dockingContext;
+        if (!dockingContext) {
+            this.state = 'Hunting';
+            return;
+        }
+        if (this.ship.state === 'Landed') {
+            if (this.ship !== dockingContext.requester) {
+                // Docked: hold until the context is cleared by an undock
+                return;
+            } else if (dockingContext.hasCaptureAction) {
+                dockingContext.capture();
+            } else {
+                dockingContext.undock();
+                this.state = 'Hunting';
+            }
+            return;
+        }
     }
 
     /**

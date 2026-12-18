@@ -1014,9 +1014,21 @@ export class GameManager {
             }
 
             if (e.key === 'k') {
-                this.cameraTarget.takeDamage(
-                    this.cameraTarget.shield.strength > 0.0 ? this.cameraTarget.shield.strength : this.cameraTarget.hullIntegrity,
-                    this.cameraTarget.position, this.cameraTarget);
+                const killTarget = this.cameraTarget;
+                if (killTarget instanceof Ship) {
+                    killTarget.takeDamage(
+                        killTarget.shield.strength > 0.0 ? killTarget.shield.strength : killTarget.hullIntegrity,
+                        killTarget.position, killTarget);
+                }
+            }
+
+            if (e.key === 'K') {
+                const killTarget = this.cameraTarget?.target;
+                if (killTarget instanceof Ship) {
+                    killTarget.takeDamage(
+                        killTarget.shield.strength > 0.0 ? killTarget.shield.strength : killTarget.hullIntegrity,
+                        killTarget.position, killTarget);
+                }
             }
 
             if (e.key === 'X') {

@@ -190,8 +190,10 @@ export class AiPilot extends Pilot {
             this.ship.dockingContext &&
             this.ship.dockingContext.hasRepairAction &&
             this.ship.hullIntegrity !== this.ship.maxHull) {
-            this.debugLog(() => console.log(`${this.constructor.name}: auto-repairing hull via dockingContext`));
-            this.ship.dockingContext.repairHull();
+            if (this.ship.dockingContext.hasRepairAction && this.ship.hullIntegrity != this.ship.maxHull) {
+                this.debugLog(() => console.log(`${this.constructor.name}: auto-repairing hull via dockingContext`));
+                this.ship.dockingContext.repairHull();
+            }
         }
 
         // If autopilot is complete null it, this ensures Job gets to see the complete autopilot first
@@ -367,13 +369,22 @@ export class AiPilot extends Pilot {
      * @returns {void}
      */
     updateDocking(deltaTime, gameManager) {
+        const dockingContext = this.ship.dockingContext;
         // Undocked: docking context cleared, return to normal job behaviour
-        if (!this.ship.dockingContext) {
+        if (!dockingContext) {
             this.changeState('Job');
             return;
         }
-        // Docked: hold until the context is cleared by an undock
+
         if (this.ship.state === 'Landed') {
+            if (this.ship !== dockingContext.requester) {
+                // Docked: hold until the context is cleared by an undock
+                return;
+            } else if (dockingContext.hasCaptureAction) {
+                dockingContext.capture();
+            } else {
+                dockingContext.undock();
+            }
             return;
         }
         // Run the docking autopilot while approaching the other ship
